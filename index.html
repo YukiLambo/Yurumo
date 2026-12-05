@@ -576,9 +576,12 @@ function ensureAudio(){
     noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     if(settings.amb)startAmb();
   }
-  if(AC.state==='suspended')AC.resume();
+  if(AC.state!=='running'){try{AC.resume()}catch(e){}}
+  if(!ensureAudio.unlocked){try{const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);ensureAudio.unlocked=AC.state==='running'}catch(e){}}
 }
-document.addEventListener('pointerdown',ensureAudio,true);
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+['pointerdown','touchstart','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,ensureAudio,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}});
 function env(g,t,dur,gain,attack){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(gain,0.0002),t+attack);g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
 function noise(t,dur,o={}){
   const src=AC.createBufferSource();src.buffer=noiseBuf;
