@@ -1669,17 +1669,17 @@ function drawFinger(x,px,py,R,W,H,a){
   /* ---------- PLAY in real 3D: free rotation, presses dent the model, cracks live on its surface ---------- */
   function play3(i){
     playing=i;const q=P[i],wax=q.kind==='wax';save('toyTab',isW(i)?'wax':'soft');save('last_'+(isW(i)?'wax':'soft'),i);
-    w.innerHTML=`${toyHead(isW(i)?'wax':'soft')}<div class="nrow"><div class="nchip"><i></i><b></b><span></span></div><button class="yib sm" data-a="all" aria-label="Glass wall">${ICO.wall}</button></div><div class="cw studio"><canvas class="g3"></canvas><span class="sqhint">${wax?'press to crack · hold for more · drag to turn it any way':'press to squish · two fingers to stretch · drag to turn it any way'}</span><div class="ld3">loading 3D…</div></div><div class="tray"><button class="yib big" data-a="fresh" aria-label="Fresh one">${ICO.reset}</button><button class="yib nav" data-a="prev" aria-label="Previous">‹</button><div class="strip">${P.map((qq,j)=>`<button class="mini ${isW(j)!==isW(i)?'x':''} ${j===i?'on':''}" data-j="${j}" aria-label="${qq.zh}"><canvas></canvas></button>`).join('')}</div><button class="yib nav" data-a="next" aria-label="Next">›</button></div>`;bindHead();
+    w.innerHTML=`${toyHead(isW(i)?'wax':'soft')}<div class="nrow"><div class="nchip"><i></i><b></b><span></span></div><button class="yib sm" data-a="all" aria-label="Glass wall">${ICO.wall}</button></div><div class="cw studio"><canvas class="g3"></canvas><span class="sqhint">${wax?'press to crack · keep going and the wax falls away · drag to turn':'press to squish · two fingers to stretch · drag to turn it any way'}</span><div class="ld3">loading 3D…</div></div><div class="tray"><button class="yib big" data-a="fresh" aria-label="Fresh one">${ICO.reset}</button><button class="yib nav" data-a="prev" aria-label="Previous">‹</button><div class="strip">${P.map((qq,j)=>`<button class="mini ${isW(j)!==isW(i)?'x':''} ${j===i?'on':''}" data-j="${j}" aria-label="${qq.zh}"><canvas></canvas></button>`).join('')}</div><button class="yib nav" data-a="next" aria-label="Next">›</button></div>`;bindHead();
     const cw=w.querySelector('.cw'),cv=w.querySelector('.g3'),nm=w.querySelector('.nchip b'),sub=w.querySelector('.nchip span'),ld=w.querySelector('.ld3');w.querySelector('.nchip i').style.background=wax?'#C9A27E':'#7FB36E';
-    const bg=makeCanvas(cw);cw.insertBefore(bg.c,cv);
+    const bg=makeCanvas(cw);cw.insertBefore(bg.c,cv);const fx=makeCanvas(cw);fx.c.style.cssText+=';position:absolute;inset:0;z-index:2;pointer-events:none';let FW=0,FH=0;const FL=[];
     const V=View3(cv);if(!V){cleanPlay=null;return play2(i)}
     let run=true,ready=false;const st=stOf(q);const INNER={wgapple:'#B9E27A',wmango:'#FFB347',wpeach:'#FFB3A3',waurora:'#C2B2F5',wlemon:'#FFE45C',wlime:'#A8DC64',wberry:'#FF6F8A',wblue:'#7F8BE0',wgrape:'#B07AE0',wavo:'#DDE79A',wchoc:'#7A4A30',wmarble:'#C9D3E8',wpearl:'#F6CFDD',powderball:'#F6B8A0',mangoc:'#FFB347',buttery:'#FFE680',butterm:'#BFEAD0',butterp:'#F5C6DA',soapw:'#BFE3F0',lime:'#A8DC64',cheesec:'#FFD866',gmango:'#A6D872'};const inner=INNER[q.id]||q.core&&q.core!=='#FFFFFF'&&q.core||q.g1||'#F3D9C8';
     const force=e=>{const p=e.pressure;if(e.pointerType==='touch'||e.pointerType==='pen'){if(p>0&&p!==.5&&p!==1)return Math.min(1,p*1.25);const r=Math.max(e.width||0,e.height||0);if(r>2)return Math.max(.15,Math.min(1,(r-10)/28))}return .45};
-    const keyC='crk3_'+q.id;let CR=load(keyC,[]);
-    const label=()=>{const cnt=load('sq_'+q.id,0);nm.textContent=q.zh;sub.textContent=wax?`${cnt} × · shell ${Math.max(0,100-CR.length*6)}%`:`${cnt} ×`};label();
+    const keyC='crk3_'+q.id;let CR=load(keyC,[]);const keyP='peel3_'+q.id;let PE=load(keyP,[]);let EX=0;const mc=document.createElement('canvas');mc.width=mc.height=64;const measure=()=>{if(!wax||!V.st||!V.st.texC)return;const x=mc.getContext('2d');x.clearRect(0,0,64,64);x.drawImage(V.st.texC,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let a=0,n=0;for(let i=3;i<d.length;i+=4){if(d[i]>8){n++;if(d[i]<235)a++}}EX=n?a/n:0};const expo=()=>wax?Math.min(1,EX/.32):1;
+    const label=()=>{const cnt=load('sq_'+q.id,0);nm.textContent=q.zh;sub.textContent=wax?`${cnt} × · wax ${Math.round((1-expo())*100)}% left`:`${cnt} ×`};label();
     const shadow=()=>{const {w:W,h:H}=bg.fit();const x=bg.ctx;x.clearRect(0,0,W,H);const g=x.createRadialGradient(W/2,H*.86,2,W/2,H*.86,W*.34);g.addColorStop(0,'rgba(90,60,80,.18)');g.addColorStop(1,'rgba(90,60,80,0)');x.fillStyle=g;x.save();x.translate(W/2,H*.86);x.scale(1,.18);x.translate(-W/2,-H*.86);x.beginPath();x.arc(W/2,H*.86,W*.34,0,7);x.fill();x.restore()};
-    const onR=()=>{V.resize();shadow()};
-    M3.load(q.id).then(m=>{if(!run)return;V.set(m,wax?{gloss:70,spec:.5,wxm:1}:{gloss:16,spec:.12,wxm:.25});CR.forEach(c=>paintCrack(V,c[0],c[1],c[2],c[3]||inner));onR();ready=true;ld.remove()}).catch(()=>{if(run){cleanPlay();cleanPlay=null;play2(i)}});
+    const onR=()=>{V.resize();shadow();({w:FW,h:FH}=fx.fit())};
+    M3.load(q.id).then(m=>{if(!run)return;V.set(m,wax?{gloss:70,spec:.5,wxm:1}:{gloss:16,spec:.12,wxm:.25});CR.forEach(c=>paintCrack(V,c[0],c[1],c[2],c[3]||inner));PE.forEach(c=>paintChip(V,c[0],c[1],inner,c[2]));measure();label();onR();ready=true;ld.remove()}).catch(()=>{if(run){cleanPlay();cleanPlay=null;play2(i)}});
     addEventListener('resize',onR);requestAnimationFrame(onR);
     /* minis */
     const minis=[...w.querySelectorAll('.mini')];requestAnimationFrame(()=>minis.forEach((mm,j)=>{if(mm.classList.contains('x'))return;const c2=mm.querySelector('canvas'),z=c2.clientWidth||54,dp=Math.min(2,devicePixelRatio||1);c2.width=z*dp;c2.height=z*dp;const x=c2.getContext('2d');x.setTransform(dp,0,0,dp,0,0);if(!drawSpriteStatic(x,z/2,z/2,z*.95,P[j].id)){const E=topExtent(P[j]),r=Math.min(z*.38/E.w,z*.38/E.h);x.translate(z/2,z/2);drawTop(x,r,P[j],[],0)}mm.onclick=()=>go2(j)}));
@@ -1688,15 +1688,22 @@ function drawFinger(x,px,py,R,W,H,a){
     const step=d=>{let j=playing;do{j=(j+d+P.length)%P.length}while(isW(j)!==isW(playing));go2(j)};
     w.querySelector('[data-a=prev]').onclick=()=>step(-1);w.querySelector('[data-a=next]').onclick=()=>step(1);
     w.querySelector('[data-a=all]').onclick=()=>{S.tap();go('wall')};
-    w.querySelector('[data-a=fresh]').onclick=()=>{if(wax){CR=[];save(keyC,CR);resetShell(q);if(V.st.base){const tx=V.st.texC.getContext('2d');tx.clearRect(0,0,1024,1024);tx.drawImage(V.st.base,0,0);V.upload();V.st.pmC.getContext('2d').clearRect(0,0,1024,1024);V.upPM()}label();S.snap(1.2);buzz([6,30,10]);toast('Fresh one ✓')}else{V.st.w=[0,9,0];S.tap();buzz(8)}};
+    w.querySelector('[data-a=fresh]').onclick=()=>{if(wax){CR=[];save(keyC,CR);resetShell(q);if(V.st.base){PE=[];save(keyP,PE);FL.length=0;EX=0;const tx=V.st.texC.getContext('2d');tx.clearRect(0,0,1024,1024);tx.drawImage(V.st.base,0,0);V.upload();V.st.pmC.getContext('2d').clearRect(0,0,1024,1024);V.upPM()}label();S.snap(1.2);buzz([6,30,10]);toast('Fresh one ✓')}else{V.st.w=[0,9,0];S.tap();buzz(8)}};
     /* interaction: one finger turns it freely; hold still = press; two fingers = stretch */
     const ptr=new Map();let press=null,pend=null,amt=0,amtV=0,stretch=1,stretchV=0,sAx=0,d0=0,lastHold=0,lastMove=0,tickAcc=0,grind=0,spd=0;
     const loc=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-    const crack=(hit,k,sx,sy)=>{k=Math.max(.15,Math.min(1,k));const c=[hit.uv.map(v=>+v.toFixed(4)),+k.toFixed(2),Math.floor(Math.random()*1e4),inner];CR.push(c);if(CR.length>40)CR.shift();save(keyC,CR);paintCrack(V,c[0],c[1],c[2],inner);st.hits=(st.hits||0)+1;const wr=Math.min(1,CR.length/18);waxSnap(.25+1.0*k*(1-wr*.45),q,wr);if(k>.5)setTimeout(()=>microCrackle(.3+.6*k,q,wr),70+Math.random()*60);if(k>.8)setTimeout(()=>microCrackle(.5,q,wr),190);hapK(k);V.st.kick=Math.min(1,(V.st.kick||0)+k);if(sx!=null&&k>.35){const r=cv.getBoundingClientRect();burst(r.left+sx,r.top+sy,[q.g1||'#fff',q.g2||'#ddd','#fff8ee'],Math.round(4+k*10),{size:3+k*3,dist:30+k*70,fall:40})}label()};
+    const crack=(hit,k,sx,sy)=>{k=Math.max(.15,Math.min(1,k));const c=[hit.uv.map(v=>+v.toFixed(4)),+k.toFixed(2),Math.floor(Math.random()*1e4),inner];CR.push(c);if(CR.length>40)CR.shift();save(keyC,CR);paintCrack(V,c[0],c[1],c[2],inner);measure();st.hits=(st.hits||0)+1;const wr=Math.min(1,CR.length/18);waxSnap(.25+1.0*k*(1-wr*.45),q,wr);if(k>.5)setTimeout(()=>microCrackle(.3+.6*k,q,wr),70+Math.random()*60);if(k>.8)setTimeout(()=>microCrackle(.5,q,wr),190);hapK(k);V.st.kick=Math.min(1,(V.st.kick||0)+k);if(sx!=null){shed(sx,sy,Math.round(1+k*3+CR.length*.15),k>.6);if(CR.length>2&&Math.random()<.5+k*.45)peel(sx,sy,k)}label()};
     const hapK=k=>{if(!settings.haptic)return;if(navigator.vibrate){try{navigator.vibrate(k<.4?[Math.round(8+k*20)]:k<.75?[Math.round(14+k*30),14,Math.round(8+k*14)]:[Math.round(30+k*30),12,24,10,16,10,8])}catch(e){}}else iosTick(1+Math.round(k*3))};
+
+    /* falling wax: plates break loose and drop, bounce and pile up on the floor */
+    const waxCols=[q.g1||'#f4e9d8',q.g2||'#d9c2a8',q.core||'#fff6ea'];
+    const shed=(sx,sy,n,big)=>{for(let i=0;i<n;i++){const z=(big?9:5)+Math.random()*(big?14:8),pts=[];const nv=5+Math.floor(Math.random()*3);for(let j=0;j<nv;j++){const a=j/nv*6.283+Math.random()*.5;pts.push([Math.cos(a)*z*(.6+Math.random()*.5),Math.sin(a)*z*(.45+Math.random()*.4)])}
+      FL.push({x:sx+(Math.random()-.5)*20,y:sy+(Math.random()-.5)*14,vx:(Math.random()-.5)*160,vy:-60-Math.random()*140,r:Math.random()*6,vr:(Math.random()-.5)*9,pts,c:waxCols[Math.floor(Math.random()*2)],t:0,land:0})}if(FL.length>90)FL.splice(0,FL.length-90)};
+    const tick=()=>{if(!ok())return;const tt=now();tone(tt,.03,{f:rnd(2400,3600),f2:1800,gain:.025,type:'triangle'});noise(tt,.006,{type:'highpass',f:4000,gain:.06})};
+    const peel=(sx,sy,k)=>{if(!CR.length)return;const c=CR[Math.floor(Math.random()*CR.length)];const uv=[c[0][0]+(Math.random()-.5)*.04,c[0][1]+(Math.random()-.5)*.04];const e=[uv.map(v=>+v.toFixed(4)),Math.round(22+k*40+CR.length*1.5),Math.floor(Math.random()*1e4)];PE.push(e);if(PE.length>60)PE.shift();save(keyP,PE);paintChip(V,e[0],e[1],inner,e[2]);measure();shed(sx,sy,2+Math.round(k*4),k>.5);label()};
     const startPress=(o,tap)=>{const hit=V.pick(o.x0,o.y0);if(!hit)return false;const cnt=load('sq_'+q.id,0)+1;save('sq_'+q.id,cnt);const f=o.f;o.fpk=f;
       if(wax)crack(hit,.25+.75*f,o.x0,o.y0);else if(q.kind==='bead'){beadCrunch(1,q);buzz([10,8,10])}else{S.squish(q.snd);buzz(14)}
-      V.st.dents[0]=[...hit.p,0];lastHold=performance.now();label();if(tap){if(!wax){amt=.0;amtV=6;setTimeout(()=>S.release(q.snd.wet),120)}return true}press={hit,t:performance.now()};return true};
+      if(V.st.dents[0][3]>.05){V.st.dents.unshift([...hit.p,0]);V.st.dents.length=4;V.st.dents[1][3]=amt*(.45+.55*(wax?expo():1));amt=0}else V.st.dents[0]=[...hit.p,0];lastHold=performance.now();label();if(tap){if(!wax){amt=.0;amtV=6;setTimeout(()=>S.release(q.snd.wet),120)}return true}press={hit,t:performance.now()};return true};
     cv.addEventListener('pointerdown',e=>{if(!ready)return;ensureAudio();cv.setPointerCapture(e.pointerId);const[x,y]=loc(e);const o={x,y,x0:x,y0:y,t:performance.now(),moved:0,f:force(e)};ptr.set(e.pointerId,o);V.st.idle=0;V.st.w=[0,0,0];
       if(ptr.size===2){const[a,b]=[...ptr.values()];d0=Math.hypot(a.x-b.x,a.y-b.y)||1;sAx=Math.atan2(b.y-a.y,b.x-a.x);if(press&&!wax){S.release(q.snd.wet)}press=null;pend=null;return}
       pend=o});
@@ -1712,20 +1719,28 @@ function drawFinger(x,px,py,R,W,H,a){
     let tPrev=performance.now();
     function frame(){if(!run)return;requestAnimationFrame(frame);const t=performance.now(),dt=Math.min(.05,(t-tPrev)/1000);tPrev=t;if(!ready)return;
       if(pend&&ptr.size===1&&t-pend.t>140){const o=pend;pend=null;startPress(o,false)}
-      const target=press?(wax?.35:1):0;amtV+=((target-amt)*(press?40:90))*dt;amtV*=press?.8:.88;amt+=amtV*dt;if(amt<-.4)amt=-.4;
-      V.st.dents[0][3]=amt*(wax?.5:1);
-      if(press&&wax&&t-lastHold>520&&ptr.size===1){lastHold=t;const o=[...ptr.values()][0],held=(t-press.t)/1000,hx=o.x+(Math.random()-.5)*22,hy=o.y+(Math.random()-.5)*22;const h2=V.pick(hx,hy);if(h2)crack(h2,.35+held*.22+(o.f||.45)*.35,hx,hy)}
+      const sf=wax?expo():1;const target=press?(.3+.75*sf):0;
+      if(sf<.35){amtV+=((target-amt)*(press?40:90))*dt;amtV*=press?.8:.88;amt+=amtV*dt;if(amt<-.4)amt=-.4}
+      else{const rate=press?5.5:(.75+ (1-sf)*1.5);amt+=(target-amt)*Math.min(1,dt*rate);amtV=0}
+      V.st.dr=.3+.14*sf;V.st.dents[0][3]=amt*(.45+.55*sf);
+      for(let d=1;d<4;d++){V.st.dents[d][3]*=Math.pow(.45,dt)}
+      if(press&&wax&&expo()<1&&t-lastHold>520&&ptr.size===1){lastHold=t;const o=[...ptr.values()][0],held=(t-press.t)/1000,hx=o.x+(Math.random()-.5)*22,hy=o.y+(Math.random()-.5)*22;const h2=V.pick(hx,hy);if(h2)crack(h2,.35+held*.22+(o.f||.45)*.35,hx,hy);if(held>1.2)peel(hx,hy,.6)}
+      if(press&&wax&&expo()>=.35&&t-lastHold>700){lastHold=t;S.soft({...(q.snd||{}),lp0:800,lp1:220,dur:.3,gain:.18,body:85,wet:1})}
       if(press&&!wax&&t-lastHold>650){lastHold=t;S.soft({...q.snd,gain:q.snd.gain*.5})}
       if(ptr.size<2){stretchV+=(1-stretch)*60*dt;stretchV*=.9;stretch+=stretchV*dt*3}
-      const sq=amt*(wax?.04:.12),k=stretch,c=Math.cos(sAx),s=Math.sin(-sAx),inv=1/Math.sqrt(k);
+      const sq=amt*(.04+.1*(wax?expo():1)),k=stretch,c=Math.cos(sAx),s=Math.sin(-sAx),inv=1/Math.sqrt(k);
       const A=[c*c*k+s*s*inv,c*s*(k-inv),c*s*(k-inv),s*s*k+c*c*inv];
       V.st.sq=[A[0]*(1+sq*.5),A[1],0,A[2],A[3]*(1-sq),0,0,0,1+sq*.5];
       if(!ptr.size){const W=V.st.w;const sp=Math.hypot(W[0],W[1]);if(sp>.002){V.rotate(W[1]/.0105*dt,W[0]/.0105*dt);V.st.w=W.map(v=>v*Math.pow(.25,dt))}else{V.st.idle+=dt;if(V.st.idle>2.5)V.rotate(12*dt,0)}}
       /* cracked shell plates slide against each other while it moves, squeezes or stretches */
       const ws=Math.hypot(V.st.w[0],V.st.w[1]);spd+=(Math.min(4,ws)-spd)*Math.min(1,dt*10);V.st.kick=Math.max(0,(V.st.kick||0)-dt*2.5);
       const crk=Math.min(1,CR.length/5);V.st.shf=wax?crk*(.0016+Math.min(.008,spd*.0028)+amt*.006+Math.abs(stretch-1)*.012+V.st.kick*.005):0;V.st.tm=t/1000;
-      if(wax&&CR.length&&(spd>1.2||Math.abs(stretch-1)>.08)){grind-=dt;if(grind<0){grind=rnd(.07,.16);microCrackle(Math.min(.55,.12+spd*.08),q,Math.min(1,CR.length/18));if(spd>2.5&&Math.random()<.3)hapK(.2)}}
-      V.draw()}
+      if(wax&&CR.length&&(spd>1.2||Math.abs(stretch-1)>.08)){grind-=dt;if(grind<0){grind=rnd(.07,.16);microCrackle(Math.min(.55,.12+spd*.08),q,Math.min(1,CR.length/18));if(CR.length>2&&expo()<1&&Math.random()<.18)peel(FW/2+(Math.random()-.5)*FW*.35,FH*.42+(Math.random()-.5)*FH*.25,.35);if(spd>2.5&&Math.random()<.3)hapK(.2)}}
+      V.draw();
+      const fc=fx.ctx;fc.clearRect(0,0,FW,FH);const floor=FH*.86;
+      for(const f of FL){if(!f.land){f.vy+=1500*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=f.vr*dt;if(f.y>floor-3){f.y=floor-3;if(Math.abs(f.vy)>120){f.vy*=-.32;f.vx*=.6;f.vr*=.5;tick()}else{f.land=1;f.vy=0;f.vr=0}}}
+        fc.save();fc.translate(f.x,f.y);fc.rotate(f.r);if(f.land)fc.scale(1,.55);fc.beginPath();f.pts.forEach(([u,v],i)=>i?fc.lineTo(u,v):fc.moveTo(u,v));fc.closePath();fc.fillStyle=f.c;fc.fill();fc.strokeStyle='rgba(255,255,255,.7)';fc.lineWidth=1.2;fc.stroke();fc.fillStyle='rgba(255,255,255,.45)';fc.beginPath();fc.ellipse(f.pts[0][0]*.3,f.pts[0][1]*.3-1,2.2,1.1,.4,0,7);fc.fill();fc.restore()}
+    }
     requestAnimationFrame(frame);
     cleanPlay=()=>{run=false;removeEventListener('resize',onR);V.dispose()};
   }
@@ -2001,10 +2016,10 @@ function View3(canvas){
   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false});if(!gl)return null;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
   const pr=gl.createProgram();
-  gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec3 n;attribute vec2 u;uniform mat3 R;uniform float sc;uniform vec3 T;uniform mat4 pj;uniform mat3 sq;uniform vec4 dn[4];uniform float dr;varying vec2 vu;varying vec3 vn,vp;
-void main(){vec3 q=p;for(int i=0;i<4;i++){float d=distance(p,dn[i].xyz);q-=n*dn[i].w*exp(-d*d/(dr*dr))*.32;q+=n*dn[i].w*.05*exp(-pow((d-dr*1.5)/(dr*.6),2.));}
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec3 n;attribute vec2 u;uniform mat3 R;uniform float sc;uniform vec3 T;uniform mat4 pj;uniform mat3 sq;uniform vec4 dn[4];uniform float dr;varying vec2 vu;varying vec3 vn,vp;varying float vd;
+void main(){vec3 q=p;vd=0.;for(int i=0;i<4;i++){float d=distance(p,dn[i].xyz);float f=dn[i].w*exp(-d*d/(dr*dr));vd+=f;q-=n*f*.32;q+=n*dn[i].w*.05*exp(-pow((d-dr*1.5)/(dr*.6),2.));}
 vec3 e=sq*(R*q)*sc+T;vp=e;vn=normalize(sq*(R*n));vu=u;gl_Position=pj*vec4(e,1.);}`));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D t,pm;uniform float gl2,sp,shf,tm,wxm;varying vec2 vu;varying vec3 vn,vp;
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D t,pm;uniform float gl2,sp,shf,tm,wxm;varying vec2 vu;varying vec3 vn,vp;varying float vd;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 void main(){vec4 P=texture2D(pm,vu);float m=P.b;vec2 dir=(P.rg-.5)*2.;float ph=h(floor(P.rg*31.));
@@ -2014,7 +2029,7 @@ float bn=ns(vu*700.)*.6+ns(vu*1900.)*.4;N=normalize(N+(bn-.5)*(wx>.5?.10*wxm+.02
 vec3 V=normalize(-vp),L=normalize(vec3(-.45,.75,.55)),L2=normalize(vec3(.7,-.15,.45));
 float d=.72+.32*max(dot(N,L),0.)+.1*max(dot(N,L2),0.)+.05*N.y;vec3 H=normalize(L+V);float s=pow(max(dot(N,H),0.),gl2)*sp;
 vec3 Rf=reflect(-V,N);float env=smoothstep(.5,.95,Rf.y)*.4+smoothstep(.75,1.,-Rf.x*.75+Rf.y*.35)*.3;float fr=pow(1.-max(dot(N,V),0.),3.);
-vec3 col=c.rgb*d;if(wx>.5){col+=vec3(s)+vec3(env*(.2+fr*.8))*wxm;}else{col=col*1.05+c.rgb*fr*.22+vec3(s*.25);}
+vec3 col=c.rgb*d;if(wx>.5&&wxm>.5){col+=vec3(s)+vec3(env*(.2+fr*.8))*wxm;}else{float po=ns(vu*1500.)*.6+ns(vu*3600.)*.4;col=col*(.95+.09*po)*1.04+c.rgb*fr*.3+vec3(pow(fr,1.6)*.12)+c.rgb*.07*(1.-d)+vec3(s*.3);}col*=1.-clamp(vd,0.,1.)*.28;
 col+=vec3(fr*.14)*vec3(1.,.96,1.);col=mix(col,col*.3,gap*.9);gl_FragColor=vec4(col,1.);}`));
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);const U=k=>gl.getUniformLocation(pr,k),A=k=>gl.getAttribLocation(pr,k);
   const st={q:QM.norm(QM.mul(QM.ax(1,0,0,.3),QM.ax(0,1,0,-.5))),w:[0,0,0],dents:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],sq:[1,0,0,0,1,0,0,0,1],m:null,tex:null,texC:null,W:1,H:1,sc:1,dist:4,gloss:40,spec:.35,idle:0};
@@ -2033,7 +2048,7 @@ col+=vec3(fr*.14)*vec3(1.,.96,1.);col=mix(col,col*.3,gap*.9);gl_FragColor=vec4(c
   function fitScale(){const a=st.W/st.H,half=Math.tan(fov/2)*st.dist;return Math.min(half*.78,half*a*.82)}
   function draw(){if(!st.m)return;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);st.sc=fitScale();
     gl.uniformMatrix3fv(U('R'),false,QM.mat(st.q));gl.uniform1f(U('sc'),st.sc);gl.uniform3f(U('T'),0,0,-st.dist);gl.uniformMatrix4fv(U('pj'),false,proj());gl.uniformMatrix3fv(U('sq'),false,st.sq);
-    gl.uniform4fv(U('dn'),st.dents.flat());gl.uniform1f(U('dr'),.3);gl.uniform1f(U('gl2'),st.gloss);gl.uniform1f(U('sp'),st.spec);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,st.tex);gl.uniform1i(U('t'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,st.pmT);gl.uniform1i(U('pm'),1);gl.uniform1f(U('shf'),st.shf||0);gl.uniform1f(U('tm'),st.tm||0);gl.uniform1f(U('wxm'),st.wxm==null?1:st.wxm);
+    gl.uniform4fv(U('dn'),st.dents.flat());gl.uniform1f(U('dr'),st.dr||.3);gl.uniform1f(U('gl2'),st.gloss);gl.uniform1f(U('sp'),st.spec);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,st.tex);gl.uniform1i(U('t'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,st.pmT);gl.uniform1i(U('pm'),1);gl.uniform1f(U('shf'),st.shf||0);gl.uniform1f(U('tm'),st.tm||0);gl.uniform1f(U('wxm'),st.wxm==null?1:st.wxm);
     gl.drawElements(gl.TRIANGLES,st.m.ni,gl.UNSIGNED_SHORT,0)}
   /* ray pick in object space → {p:[x,y,z], uv:[u,v], n} */
   function pick(cx,cy){if(!st.m)return null;const a=st.W/st.H,t=Math.tan(fov/2);const dx=(cx/st.W*2-1)*t*a,dy=-(cy/st.H*2-1)*t;const Rm=QM.mat(st.q);
@@ -2046,6 +2061,9 @@ col+=vec3(fr*.14)*vec3(1.,.96,1.);col=mix(col,col*.3,gap*.9);gl_FragColor=vec4(c
   function rotate(dx,dy){const a=Math.hypot(dx,dy)*.0105;if(a<1e-6)return;st.q=QM.norm(QM.mul(QM.ax(dy,dx,0,a),st.q))}
   return{gl,st,set,draw,resize,pick,rotate,upload,upPM,dispose(){try{gl.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){}}};
 }
+function paintChip(V,uv,rad,inner,seed){const x=V.st.texC.getContext('2d'),S=1024;let r=seed||Math.random()*1e4;const rn=()=>{r=(r*9301+49297)%233280;return r/233280};const cx=uv[0]*S,cy=uv[1]*S,pl=[];const nv=7+Math.floor(rn()*4);for(let j=0;j<nv;j++){const a=j/nv*6.283+rn()*.4;pl.push([cx+Math.cos(a)*rad*(.55+rn()*.6),cy+Math.sin(a)*rad*(.55+rn()*.6)])}
+  const path=()=>{x.beginPath();pl.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.closePath()};x.save();path();x.globalCompositeOperation='destination-out';x.fill();x.globalCompositeOperation='source-over';x.globalAlpha=.8;x.fillStyle=inner;x.fill();x.globalAlpha=1;path();x.strokeStyle='rgba(255,252,240,.55)';x.lineWidth=2;x.stroke();path();x.strokeStyle='rgba(50,30,20,.35)';x.lineWidth=1;x.stroke();x.restore();
+  const pc=V.st.pmC.getContext('2d');pc.save();pc.beginPath();pl.forEach(([u,v],i)=>i?pc.lineTo(u,v):pc.moveTo(u,v));pc.closePath();pc.globalCompositeOperation='destination-out';pc.fill();pc.restore();V.upload();V.upPM()}
 /* cracks painted straight onto the model's texture, so they turn with it */
 function paintCrack(V,uv,k,seed,inner){const x=V.st.texC.getContext('2d'),S=1024,cx=uv[0]*S,cy=uv[1]*S;let r=seed||Math.random()*1e4;const rn=()=>{r=(r*9301+49297)%233280;return r/233280};
   const L=(26+k*110),br=3+Math.round(k*4);const lines=[];
