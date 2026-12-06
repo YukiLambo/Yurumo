@@ -1713,7 +1713,7 @@ function drawFinger(x,px,py,R,W,H,a){
     const softRel=()=>{if(!ok())return;const t=now();noise(t,.42,{type:'lowpass',f:220,f2:560,q:.4,gain:.035,attack:.12})};
     const softHold=()=>{if(!ok())return;const t=now();noise(t,.6,{type:'lowpass',f:380,f2:150,q:.4,gain:.03,attack:.15})};
     const crackedAt=uv=>{try{return V.st.pmC.getContext('2d').getImageData(Math.min(1023,Math.floor(uv[0]*1024)),Math.min(1023,Math.floor(uv[1]*1024)),1,1).data[2]>0}catch(e){return false}};
-    const peelAround=(uv,sx,sy,k)=>{let n=0;for(let a=0;a<8;a++){const ang=a/8*6.283+Math.random()*.5,dd=.02+Math.random()*.035;const u2=[uv[0]+Math.cos(ang)*dd,uv[1]+Math.sin(ang)*dd];if(u2[0]<0||u2[0]>1||u2[1]<0||u2[1]>1)continue;if(!peeledAt(u2)&&crackedAt(u2)&&Math.random()<.45+k*.4){const e=[u2.map(v=>+v.toFixed(4)),Math.round(30+k*45),Math.floor(Math.random()*1e4)];PE.push(e);paintChip(V,e[0],e[1],inner,e[2]);n++}}if(PE.length>80)PE.splice(0,PE.length-80);if(n){save(keyP,PE);measure();shed(sx,sy,1+n,false);ripple(uv,k*.6);label()}};
+    const peelAround=(uv,sx,sy,k)=>{let n=0;for(let a=0;a<8;a++){const ang=a/8*6.283+Math.random()*.5,dd=.02+Math.random()*.035;const u2=[uv[0]+Math.cos(ang)*dd,uv[1]+Math.sin(ang)*dd];if(u2[0]<0||u2[0]>1||u2[1]<0||u2[1]>1)continue;if(!peeledAt(u2)&&crackedAt(u2)&&Math.random()<.45+k*.4){const e=[u2.map(v=>+v.toFixed(4)),Math.round(30+k*45),Math.floor(Math.random()*1e4)];PE.push(e);paintChip(V,e[0],e[1],inner,e[2]);n++}}if(PE.length>80)PE.splice(0,PE.length-80);if(n){save(keyP,PE);measure();shed(sx,sy,1+n,false);label()}};
     const fingerprint=uv=>{const X=V.st.texC.getContext('2d'),cx=uv[0]*1024,cy=uv[1]*1024,R=44+Math.random()*12,ang=Math.random()*6.283,S=Math.ceil(R*2.6);
       const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.translate(S/2,S/2);x.rotate(ang);x.lineCap='round';
       /* pressed-in oval: soft shadow at the rim, flat floor */
@@ -1725,15 +1725,15 @@ function drawFinger(x,px,py,R,W,H,a){
       /* soft oval fade so it looks like one fingertip */
       x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';g=x.createRadialGradient(S/2,S/2,R*.2,S/2,S/2,R*1.15);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.8,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,S,S);
       const bx=Math.round(cx-S/2),by=Math.round(cy-S/2),keep=X.getImageData(bx,by,S,S);X.drawImage(c,bx,by);const now2=X.getImageData(bx,by,S,S);for(let k=3;k<keep.data.length;k+=4)if(keep.data[k]>=235){now2.data[k-3]=keep.data[k-3];now2.data[k-2]=keep.data[k-2];now2.data[k-1]=keep.data[k-1];now2.data[k]=keep.data[k]}X.putImageData(now2,bx,by);V.upload()};
-    const squelch=(k)=>{if(!ok())return;const t=now();k=Math.max(.25,Math.min(1,k));noise(t,.5+.2*k,{type:'lowpass',f:560,f2:170,q:.5,gain:.12+.1*k,attack:.07});tone(t,.45,{f:120,f2:78,gain:(.12+.1*k)*.4,attack:.08})};
+    const squelch=(k)=>{if(!ok())return;const t=now();k=Math.max(.25,Math.min(1,k));noise(t,.65+.25*k,{type:'lowpass',f:480,f2:140,q:.4,gain:.13+.1*k,attack:.11});tone(t,.6,{f:110,f2:70,gain:(.12+.1*k)*.35,attack:.12})};
     const unstick=()=>{if(!ok())return;const t=now();noise(t,.4,{type:'lowpass',f:220,f2:520,q:.4,gain:.05,attack:.12})};
-    const startPress=(o,tap)=>{const hit=V.pick(o.x0,o.y0);if(!hit)return false;const cnt=load('sq_'+q.id,0)+1;save('sq_'+q.id,cnt);const f=o.f;o.fpk=f;const sp=wax&&peeledAt(hit.uv);relSoft=sp;if(wax&&CR.length)ripple(hit.uv,f);
-      if(sp){squelch(.4+.5*f);peelAround(hit.uv,o.x0,o.y0,f);if(settings.haptic){navigator.vibrate?buzz(6):iosTick(1)}}else if(wax)crack(hit,tap?.32+.3*f:.2+.3*f,o.x0,o.y0);else if(q.kind==='bead'){beadCrunch(1,q);buzz([10,8,10])}else{softSnd(f);buzz(8)}
+    const startPress=(o,tap)=>{const hit=V.pick(o.x0,o.y0);if(!hit)return false;const cnt=load('sq_'+q.id,0)+1;save('sq_'+q.id,cnt);const f=o.f;o.fpk=f;const sp=wax&&peeledAt(hit.uv);relSoft=sp;if(wax&&!sp&&CR.length)ripple(hit.uv,f);
+      if(sp){squelch(.4+.5*f);peelAround(hit.uv,o.x0,o.y0,f);if(settings.haptic&&navigator.vibrate)buzz(8)}else if(wax)crack(hit,tap?.32+.3*f:.2+.3*f,o.x0,o.y0);else if(q.kind==='bead'){beadCrunch(1,q);buzz([10,8,10])}else{softSnd(f);buzz(8)}
       const nn=Math.hypot(...hit.n)||1,hn=hit.n.map(v=>v/nn);if(V.st.dents[0][3]>.05){V.st.dents.unshift([...hit.p,0]);V.st.dents.length=4;V.st.dd.unshift(hn);V.st.dd.length=4;V.st.dents[1][3]=amt*(.45+.55*(wax?expo():1));amt=0}else{V.st.dents[0]=[...hit.p,0];V.st.dd[0]=hn}lastHold=performance.now();label();if(tap){if(!wax||sp){amt=.0;amtV=6;if(sp)amt=.55;setTimeout(softRel,160)}return true}press={hit,t:performance.now(),soft:sp,f0:f};return true};
     const tfr=e=>{let m=0;for(const t of e.touches)m=Math.max(m,t.force||0);tf=m};cv.addEventListener('touchstart',tfr,{passive:true});cv.addEventListener('touchmove',tfr,{passive:true});cv.addEventListener('touchend',tfr,{passive:true});
     cv.addEventListener('pointerdown',e=>{if(!ready)return;ensureAudio();cv.setPointerCapture(e.pointerId);const[x,y]=loc(e);const o={x,y,x0:x,y0:y,t:performance.now(),moved:0,f:force(e)};ptr.set(e.pointerId,o);V.st.idle=0;V.st.w=[0,0,0];
       if(ptr.size===2){const[a,b]=[...ptr.values()];d0=Math.hypot(a.x-b.x,a.y-b.y)||1;sAx=Math.atan2(b.y-a.y,b.x-a.x);if(press&&!wax){softRel()}press=null;pend=null;return}
-      pend=o;if(wax&&settings.haptic&&!navigator.vibrate&&V.pick(x,y))iosTick(1)});
+      pend=o;if(wax&&settings.haptic&&!navigator.vibrate){const hh=V.pick(x,y);if(hh&&!peeledAt(hh.uv))iosTick(1)}});
     cv.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o)return;const[x,y]=loc(e),dx=x-o.x,dy=y-o.y;o.x=x;o.y=y;o.moved+=Math.hypot(dx,dy);o.f=force(e);
       if(ptr.size===2){const[a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const lockS=wax&&!V.st.allOff&&EX<.5;stretch=lockS?1+Math.max(-.025,Math.min(.025,(d/d0-1)*.08)):Math.max(.7,Math.min(1.6,d/d0));if(lockS&&Math.abs(d/d0-1)>.15&&Math.random()<.08)microCrackle(.12,q,.5);if(!lockS&&wax&&Math.random()<.06)squelch(.3+Math.abs(stretch-1));sAx=Math.atan2(b.y-a.y,b.x-a.x);if(Math.random()<.04&&!wax)softHold();return}
       if(press){if(wax&&!press.soft&&o.f-o.fpk>.2){o.fpk=o.f;const h3=V.pick(x,y);if(h3){crack(h3,.4+.6*o.f,x,y);lastHold=performance.now()}}return}
@@ -1760,7 +1760,7 @@ function drawFinger(x,px,py,R,W,H,a){
       else{const rate=press?4.2:(.55+(1-sf)*1.2);amt+=(target-amt)*Math.min(1,dt*rate);amtV=0}
       V.st.dr=wax?.34:.3+.18*sf;V.st.dents[0][3]=wax?amt:amt*(.45+.55*sf);
       if(!wax)for(let d=1;d<4;d++){V.st.dents[d][3]*=Math.pow(.45,dt)}
-      if(press&&wax&&press.soft&&amt<target*.95&&t-(press.ls||0)>rnd(260,420)){press.ls=t;squelch(.25+.4*(target-amt))}
+      if(press&&wax&&press.soft&&amt<target*.95&&t-(press.ls||0)>700){press.ls=t;squelch(.25+.3*(target-amt))}
       if(press&&wax&&!press.soft&&amt<target*.92&&t-(press.lc||0)>rnd(30,70)){press.lc=t;microCrackle(.12+.25*(target-amt),q,Math.min(1,CR.length/18))}
       if(press&&press.m2&&wax&&!press.soft&&expo()<1&&t-lastHold>620&&ptr.size===1){lastHold=t;const o=[...ptr.values()][0],held=(t-press.t)/1000,hx=o.x0,hy=o.y0;const h2=press.hit;if(h2&&!peeledAt(h2.uv))crack(h2,.35+held*.22+(o.f||.45)*.35,hx,hy);if(held>1.2)peelAround(press.hit.uv,hx,hy,.5)}
       if(press&&wax&&(press.soft||expo()>=.35)&&t-lastHold>1100){lastHold=t;softHold()}
