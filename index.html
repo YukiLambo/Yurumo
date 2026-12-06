@@ -1725,7 +1725,7 @@ function drawFinger(x,px,py,R,W,H,a){
       /* soft oval fade so it looks like one fingertip */
       x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';g=x.createRadialGradient(S/2,S/2,R*.2,S/2,S/2,R*1.15);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.8,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,S,S);
       const bx=Math.round(cx-S/2),by=Math.round(cy-S/2),keep=X.getImageData(bx,by,S,S);X.drawImage(c,bx,by);const now2=X.getImageData(bx,by,S,S);for(let k=3;k<keep.data.length;k+=4)if(keep.data[k]>=235){now2.data[k-3]=keep.data[k-3];now2.data[k-2]=keep.data[k-2];now2.data[k-1]=keep.data[k-1];now2.data[k]=keep.data[k]}X.putImageData(now2,bx,by);V.upload()};
-    const squelch=(k,vx,ang)=>{k=Math.max(.25,Math.min(1,k));const vr=(ang||0)*.05+(Math.random()-.5)*.06;if(SFX.play(SFX.pick(['clay1','clay2']),{gain:.5+.45*k,rate:(1-.07*k)+vr,lp:3200+Math.random()*2200-k*600,pan:vx||0,jit:Math.random()*.02}))return;if(!ok())return;const t=now();noise(t,.65+.25*k,{type:'lowpass',f:480,f2:140,q:.4,gain:.13+.1*k,attack:.11});tone(t,.6,{f:110,f2:70,gain:(.12+.1*k)*.35,attack:.12})};
+    const squelch=(k,vx,ang)=>{k=Math.max(.25,Math.min(1,k));const vr=(ang||0)*.05+(Math.random()-.5)*.06;const so={gain:.55+.4*k,rate:(1.02-.06*k)+vr,lp:9000+Math.random()*4000-k*1500,pan:vx||0};if(SFX.clay(k,so)||SFX.play(SFX.pick(['clay1','clay2']),{gain:.5+.45*k,rate:(1-.07*k)+vr,lp:3200+Math.random()*2200-k*600,pan:vx||0,jit:Math.random()*.02}))return;if(!ok())return;const t=now();noise(t,.65+.25*k,{type:'lowpass',f:480,f2:140,q:.4,gain:.13+.1*k,attack:.11});tone(t,.6,{f:110,f2:70,gain:(.12+.1*k)*.35,attack:.12})};
     const unstick=()=>{if(!ok())return;const t=now();noise(t,.4,{type:'lowpass',f:220,f2:520,q:.4,gain:.05,attack:.12})};
     const startPress=(o,tap)=>{const hit=V.pick(o.x0,o.y0);if(!hit)return false;const cnt=load('sq_'+q.id,0)+1;save('sq_'+q.id,cnt);const f=o.f;o.fpk=f;const sp=wax&&peeledAt(hit.uv);relSoft=sp;if(wax&&!sp&&CR.length)ripple(hit.uv,f);
       if(sp){squelch(.4+.5*f,(o.x0/FW-.5)*.8,hit.n[1]);peelAround(hit.uv,o.x0,o.y0,f);if(settings.haptic&&navigator.vibrate)buzz(8)}else if(wax)crack(hit,tap?.32+.3*f:.2+.3*f,o.x0,o.y0);else if(q.kind==='bead'){beadCrunch(1,q);buzz([10,8,10])}else{softSnd(f);buzz(8)}
@@ -1760,7 +1760,7 @@ function drawFinger(x,px,py,R,W,H,a){
       else{const rate=press?4.2:(.55+(1-sf)*1.2);amt+=(target-amt)*Math.min(1,dt*rate);amtV=0}
       V.st.dr=wax?.34:.3+.18*sf;V.st.dents[0][3]=wax?amt:amt*(.45+.55*sf);
       if(!wax)for(let d=1;d<4;d++){V.st.dents[d][3]*=Math.pow(.45,dt)}
-      if(press&&wax&&press.soft&&amt<target*.95&&t-(press.ls||0)>700){press.ls=t;squelch(.25+.3*(target-amt))}
+      if(press&&wax&&press.soft&&amt<target*.95&&t-(press.ls||0)>1150){press.ls=t;squelch(.25+.3*(target-amt))}
       if(press&&wax&&!press.soft&&amt<target*.92&&t-(press.lc||0)>rnd(30,70)){press.lc=t;microCrackle(.12+.25*(target-amt),q,Math.min(1,CR.length/18))}
       if(press&&press.m2&&wax&&!press.soft&&expo()<1&&t-lastHold>620&&ptr.size===1){lastHold=t;const o=[...ptr.values()][0],held=(t-press.t)/1000,hx=o.x0,hy=o.y0;const h2=press.hit;if(h2&&!peeledAt(h2.uv))crack(h2,.35+held*.22+(o.f||.45)*.35,hx,hy);if(held>1.2)peelAround(press.hit.uv,hx,hy,.5)}
       if(press&&wax&&(press.soft||expo()>=.35)&&t-lastHold>1100){lastHold=t;softHold()}
@@ -2144,11 +2144,13 @@ function paintCrack(V,uv,k,seed,inner){const x=V.st.texC.getContext('2d'),S=1024
 
 /* ---- real recorded sounds (Higgsfield / Mirelo SFX), varied a little on every press ---- */
 const SFX={base:'https://d8j0ntlcm91z4.cloudfront.net/user_3N0izdo4hEZS6klIVlAslZsS3Ru/hf_20261206_',
-  list:{clay1:['065634_a0c24c1a-a6a3-46d2-864f-882ddaaaab5e',.03,.85,1],clay2:['065634_7a3fe0f1-f6d0-4b38-92cd-613e8f51c1d3',.38,1.05,2.2],crkS:['065634_77ffd7d2-cca7-4d5e-911c-a972c72fba6c',.42,.62,.9],crkL:['065634_777a994a-a498-4b82-aa05-885b2e5719ad',0,.65,.55]},
+  list:{clay1:['065634_a0c24c1a-a6a3-46d2-864f-882ddaaaab5e',.03,.85,1],clay2:['065634_7a3fe0f1-f6d0-4b38-92cd-613e8f51c1d3',.38,1.05,2.2],crkS:['065634_77ffd7d2-cca7-4d5e-911c-a972c72fba6c',.42,.62,.9],crkL:['065634_777a994a-a498-4b82-aa05-885b2e5719ad',0,.65,.55],claySpr:[null,0,10,1]},
+  spr:[[0,.45],[.6,.66],[1.41,1.23],[2.79,1.17],[4.11,1.24],[5.5,1.2],[6.85,1.39],[8.39,1.18]],lastSpr:-1,
   buf:{},loading:false,last:{},
-  load(){if(this.loading||!AC)return;this.loading=true;for(const k in this.list){fetch('assets/sfx/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>fetch(this.base+this.list[k][0]+'.mp3',{mode:'cors'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(ab=>{this.buf[k]=ab}).catch(()=>{})}},
-  play(k,o={}){const ab=this.buf[k];if(!ab||!ok())return false;const[,off,dur,g0]=this.list[k];const s=AC.createBufferSource();s.buffer=ab;s.playbackRate.value=o.rate||1;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp||18000;const g=AC.createGain();g.gain.value=(o.gain==null?1:o.gain)*g0;s.connect(f);f.connect(g);
+  load(){if(this.loading||!AC)return;this.loading=true;for(const k in this.list){fetch('assets/sfx/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{if(!this.list[k][0])throw 0;return fetch(this.base+this.list[k][0]+'.mp3',{mode:'cors'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})}).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(ab=>{this.buf[k]=ab}).catch(()=>{})}},
+  play(k,o={}){const ab=this.buf[k];if(!ab||!ok())return false;let[,off,dur,g0]=this.list[k];if(o.off!=null){off=o.off;dur=o.dur}const s=AC.createBufferSource();s.buffer=ab;s.playbackRate.value=o.rate||1;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp||18000;const g=AC.createGain();g.gain.value=(o.gain==null?1:o.gain)*g0;s.connect(f);f.connect(g);
     let out=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-.6,Math.min(.6,o.pan||0));g.connect(p);out=p}out.connect(master);const t=now();g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t+dur*.85,.05);s.start(t,off+(o.jit||0),dur);return true},
+  clay(k,o){let i;do{i=Math.floor(Math.random()*this.spr.length)}while(i===this.lastSpr&&this.spr.length>1);this.lastSpr=i;const[off,dur]=this.spr[i];const d=k<.45?Math.min(dur,.55+k*.6):dur;return this.play('claySpr',Object.assign({},o,{off,dur:d}))},
   pick(keys){const k=keys[Math.floor(Math.random()*keys.length)];return k}};
 addEventListener('pointerdown',()=>{try{ensureAudio();SFX.load()}catch(e){}},{capture:true,passive:true});
 /* ================= Yurumo v2 shell ================= */
