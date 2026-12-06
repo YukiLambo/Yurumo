@@ -1600,7 +1600,7 @@ function drawFinger(x,px,py,R,W,H,a){
   const SLREADY=[3,5,1,7];const SLIMES=SLREADY.map(i=>SLIMES_ALL.find(x=>x.img===i));
   function playSlime(){
     let si=load('slimeI2',0)%SLIMES.length;
-    w.innerHTML=`${toyHead('slime')}<div class="nrow slrow"><div class="nchip"><i></i><b></b><span></span></div></div><div class="cw slimefull"><span class="sqhint">tap · press · drag · two fingers to stretch</span></div><div class="tray sltray"><button class="yib big" data-a="fresh" aria-label="Reset">${ICO.reset}</button><div class="strip">${SLIMES.map((s,k)=>`<button class="mini sw slsw ${k===si?'on':''}" data-k="${k}"><i style="background:${s.c} url(assets/slime/s${s.img}.webp) center/cover"></i></button>`).join('')}</div></div>`;bindHead();
+    w.innerHTML=`${toyHead('slime')}<div class="nrow slrow"><div class="nchip"><i></i><b></b><span></span></div></div><div class="cw slimefull"><span class="sqhint" style="position:absolute;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 186px);left:0;right:0;text-align:center;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4)">tap · press · drag · use as many fingers as you like</span></div><div class="tray sltray"><button class="yib big" data-a="fresh" aria-label="Reset">${ICO.reset}</button><div class="strip">${SLIMES.map((s,k)=>`<button class="mini sw slsw ${k===si?'on':''}" data-k="${k}"><i style="background:${s.c} url(assets/slime/s${s.img}.webp) center/cover"></i></button>`).join('')}</div></div>`;bindHead();
     const cw=w.querySelector('.cw'),nm=w.querySelector('.nchip b'),sub=w.querySelector('.nchip span'),dot=w.querySelector('.nchip i');
     const c=document.createElement('canvas');cw.append(c);
     const gl=c.getContext('webgl',{antialias:true,alpha:false,premultipliedAlpha:false});
@@ -1660,13 +1660,12 @@ function drawFinger(x,px,py,R,W,H,a){
       const crunchy=sl.snd==='cr';
       SFX.play('slime',{off,dur,gain:g,att:kind==='drag'?.04:0,rate:(o.rate||1)*(crunchy?1.06:.97)*(.94+Math.random()*.12),pan:o.pan||0,lp:o.lp||(crunchy?14000:9000)})};
     /* ---- input ---- */
-    const ptr=new Map();let lastDrag=0,pinchD=0;
+    const ptr=new Map(),pairD=new Map(),pairT=new Map();
     const loc=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
     c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);ensureAudio&&ensureAudio();const[x,y]=loc(e);ptr.set(e.pointerId,{x,y,px:x,py:y,t:performance.now(),dep:0,moved:0,f:e.pressure&&e.pressure!==.5?e.pressure:0});
-      if(ptr.size===2){const[a,b]=[...ptr.values()];pinchD=Math.hypot(a.x-b.x,a.y-b.y)||1}
       sfx('poke',.7+Math.random()*.25,{pan:(x/W-.5)*.8,dur:.7});buzz(6);const k='sq_sl2'+si;save(k,load(k,0)+1);label()});
     c.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o)return;const[x,y]=loc(e);o.x=x;o.y=y;if(e.pressure&&e.pressure!==.5)o.f=e.pressure});
-    const up=e=>{const o=ptr.get(e.pointerId);if(!o)return;ptr.delete(e.pointerId);const held=performance.now()-o.t;
+    const up=e=>{const o=ptr.get(e.pointerId);if(!o)return;ptr.delete(e.pointerId);for(const k of [...pairD.keys()])if(k.split('_').includes(String(e.pointerId)))pairD.delete(k);const held=performance.now()-o.t;
       if(o.dep>.25||held>220){sfx('pop',.45+.4*Math.min(1,o.dep),{pan:(o.x/W-.5)*.8,rate:1.05});buzz(8)}
       if(SLIMES[si].bounce>.3){/* jelly wobble on release */const R=W*.1;for(let k=0;k<NV;k++){const ddx=rx[k]+dx[k]-o.x,ddy=ry[k]+dy[k]-o.y;const g=Math.exp(-(ddx*ddx+ddy*ddy)/(R*R*2));hv[k]+=g*o.dep*R*.12}}};
     c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
@@ -1693,10 +1692,13 @@ function drawFinger(x,px,py,R,W,H,a){
           const r=Math.sqrt(r2)/R;if(r>1.1&&r<2.4){const rw=Math.exp(-Math.pow((r-1.55)/.45,2));ring.push(k,rw);ringW+=rw}}
         if(ringW>0){const amt=removed*.85/ringW;for(let q=0;q<ring.length;q+=2)hh[ring[q]]+=amt*ring[q+1]}
         /* drag sounds */
-        const t=performance.now();if(sp>1.5&&t-lastDrag>Math.max(55,170-sp*6)){lastDrag=t;sfx('drag',Math.min(.75,.25+sp/30),{pan:(o.x/W-.5)*.8,dur:.35,lp:4000+sp*400});if(sp>9)buzz(4)}
+        const t=performance.now();if(sp>1.5&&t-(o.ld||0)>Math.max(70,190-sp*6)*(1+ptr.size*.15)){o.ld=t;sfx('drag',Math.min(.75,.25+sp/30),{pan:(o.x/W-.5)*.8,dur:.35,lp:4000+sp*400});if(sp>9)buzz(4)}
         o.px=o.x;o.py=o.y}
-      /* two fingers: stretch thins the slime between them */
-      if(multi){const[a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const st=d/pinchD;if(st>1.02){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=d/2;for(let k=0;k<NV;k++){const px=rx[k]+dx[k]-mx,py=ry[k]+dy[k]-my;const r=Math.hypot(px,py);if(r<L){hh[k]-=(st-1)*.6*(1-r/L)}}}pinchD=d}
+      /* any number of fingers: every pair that moves apart thins the slime between them */
+      if(multi){const P=[...ptr.entries()];for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const[ia,a]=P[i],[ib,b]=P[j];const key=ia+'_'+ib;const d=Math.hypot(a.x-b.x,a.y-b.y);const d0=pairD.get(key)||d;pairD.set(key,d);const st=d/d0;
+        if(st>1.005){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=d/2,ux=(b.x-a.x)/(d||1),uy=(b.y-a.y)/(d||1);for(let k=0;k<NV;k++){const px=rx[k]+dx[k]-mx,py=ry[k]+dy[k]-my;const al=px*ux+py*uy,pe=-px*uy+py*ux;if(Math.abs(al)<L&&Math.abs(pe)<R*1.6){const f=(1-Math.abs(al)/L)*Math.exp(-pe*pe/(R2*1.2));hh[k]-=(st-1)*R*.35*f}}
+          if(st>1.02&&performance.now()-(pairT.get(key)||0)>260){pairT.set(key,performance.now());sfx('drag',Math.min(.6,.25+(st-1)*6),{pan:(mx/W-.5)*.8,dur:.4,lp:3500})}}}}
+      else pairD.clear();
       /* relax: viscous levelling + slow memory of swirls */
       const lev=resetT?.08:s.lev,rel=resetT?.08:s.relax,vs=s.visc,bo=s.bounce;
       for(let j=1;j<GY;j++)for(let i=1;i<GX;i++){const k=I(i,j);const av=(hh[k-1]+hh[k+1]+hh[k-GX-1]+hh[k+GX+1])*.25;th[k]=hh[k]+(av-hh[k])*vs;
