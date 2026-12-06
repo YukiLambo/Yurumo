@@ -1589,18 +1589,18 @@ function drawFinger(x,px,py,R,W,H,a){
   const swatch=(cols,k,on)=>`<button class="mini sw ${on?'on':''}" data-k="${k}"><i style="background:${cols.length>2?`conic-gradient(${cols.join(',')},${cols[0]})`:`radial-gradient(circle at 35% 30%,#fff,${cols[0]} 45%,${cols[1]})`}"></i></button>`;
   /* ---------- SLIME: full-screen slime surface (Higgsfield textures + reference-matched sounds) ---------- */
   const SLIMES_ALL=[
-    {n:'Koi pond',img:0,c:'#4FB8B0',gloss:1,spow:110,holo:0,clear:1,bounce:.55,lev:.010,visc:.24,relax:.006,grip:.85,dep:.8,snd:'gl'},
+    {n:'Koi pond',img:0,url:'https://d8j0ntlcm91z4.cloudfront.net/user_3N0izdo4hEZS6klIVlAslZsS3Ru/hf_20261206_073041_5f77a184-e271-4384-b612-e5007424012e.png',crop:.78,c:'#4FB8B0',gloss:1,spow:110,holo:0,clear:1,bounce:.55,lev:.010,visc:.24,relax:.006,grip:.85,dep:.8,snd:'gl'},
     {n:'Rice cloud',img:1,c:'#E9DCC0',gloss:.05,spow:18,holo:0,clear:0,bounce:0,lev:.0012,visc:.05,relax:.0012,grip:.7,dep:1,snd:'cr'},
-    {n:'Lost in space',img:2,c:'#6E7690',gloss:.85,spow:70,holo:.6,clear:0,bounce:.12,lev:.004,visc:.16,relax:.003,grip:.9,dep:.9,snd:'gl'},
+    {n:'Lost in space',img:2,url:'https://d8j0ntlcm91z4.cloudfront.net/user_3N0izdo4hEZS6klIVlAslZsS3Ru/hf_20261206_073042_a59c3999-0fb3-4778-ad1b-194e1ad83f0f.png',c:'#6E7690',gloss:.85,spow:70,holo:.6,clear:0,bounce:.12,lev:.004,visc:.16,relax:.003,grip:.9,dep:.9,snd:'gl'},
     {n:'Dear diary',img:3,c:'#E7B3C2',gloss:.28,spow:32,holo:0,clear:0,bounce:.03,lev:.0022,visc:.11,relax:.002,grip:.8,dep:1,snd:'gl'},
-    {n:'Midsommar',img:4,c:'#9CC43A',gloss:.9,spow:80,holo:.15,clear:0,bounce:.1,lev:.004,visc:.14,relax:.003,grip:.85,dep:.85,snd:'cr'},
+    {n:'Midsommar',img:4,url:'https://d8j0ntlcm91z4.cloudfront.net/user_3N0izdo4hEZS6klIVlAslZsS3Ru/hf_20261206_073114_6d70ffb4-a3bd-4837-a168-13d480a6cc92.png',c:'#9CC43A',gloss:.9,spow:80,holo:.15,clear:0,bounce:.1,lev:.004,visc:.14,relax:.003,grip:.85,dep:.85,snd:'cr'},
     {n:'Chocolate box',img:5,c:'#8A5634',gloss:.95,spow:90,holo:0,clear:0,bounce:.08,lev:.005,visc:.18,relax:.0035,grip:.9,dep:.95,snd:'gl'},
-    {n:'Lavender meadow',img:6,c:'#B9A3DF',gloss:.06,spow:20,holo:0,clear:0,bounce:0,lev:.0014,visc:.06,relax:.0014,grip:.72,dep:1,snd:'cr'},
+    {n:'Lavender meadow',img:6,url:'https://d8j0ntlcm91z4.cloudfront.net/user_3N0izdo4hEZS6klIVlAslZsS3Ru/hf_20261206_073114_cdfff7ab-e234-4523-934a-0aabf32bfd80.png',c:'#B9A3DF',gloss:.06,spow:20,holo:0,clear:0,bounce:0,lev:.0014,visc:.06,relax:.0014,grip:.72,dep:1,snd:'cr'},
     {n:'Matcha latte',img:7,c:'#B9CF93',gloss:.32,spow:34,holo:0,clear:0,bounce:.03,lev:.0022,visc:.11,relax:.002,grip:.8,dep:1,snd:'gl'}];
-  const SLREADY=[3,5,1,7];const SLIMES=SLREADY.map(i=>SLIMES_ALL.find(x=>x.img===i));
+  const SLREADY=[0,3,2,5,1,4,7,6];const SLIMES=SLREADY.map(i=>SLIMES_ALL.find(x=>x.img===i));
   function playSlime(){
     let si=load('slimeI2',0)%SLIMES.length;
-    w.innerHTML=`${toyHead('slime')}<div class="nrow slrow"><div class="nchip"><i></i><b></b><span></span></div></div><div class="cw slimefull"><span class="sqhint" style="position:absolute;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 186px);left:0;right:0;text-align:center;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4)">tap · press · drag · use as many fingers as you like</span></div><div class="tray sltray"><button class="yib big" data-a="fresh" aria-label="Reset">${ICO.reset}</button><div class="strip">${SLIMES.map((s,k)=>`<button class="mini sw slsw ${k===si?'on':''}" data-k="${k}"><i style="background:${s.c} url(assets/slime/s${s.img}.webp) center/cover"></i></button>`).join('')}</div></div>`;bindHead();
+    w.innerHTML=`${toyHead('slime')}<div class="nrow slrow"><div class="nchip"><i></i><b></b><span></span></div></div><div class="cw slimefull"><span class="sqhint" style="position:absolute;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 186px);left:0;right:0;text-align:center;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4)">tap · press · drag · use as many fingers as you like</span></div><div class="tray sltray"><button class="yib big" data-a="fresh" aria-label="Reset">${ICO.reset}</button><div class="strip">${SLIMES.map((s,k)=>`<button class="mini sw slsw ${k===si?'on':''}" data-k="${k}"><i style="background:${s.c} url(${s.url||'assets/slime/s'+s.img+'.webp'}) center/cover"></i></button>`).join('')}</div></div>`;bindHead();
     const cw=w.querySelector('.cw'),nm=w.querySelector('.nchip b'),sub=w.querySelector('.nchip span'),dot=w.querySelector('.nchip i');
     const c=document.createElement('canvas');cw.append(c);
     const gl=c.getContext('webgl',{antialias:true,alpha:false,premultipliedAlpha:false});
@@ -1630,7 +1630,7 @@ function drawFinger(x,px,py,R,W,H,a){
     const tT=mkTex(0),tM=mkTex(1);gl.uniform1i(Un.T,0);gl.uniform1i(Un.M,1);
     let texOK=0,imgAsp=9/16;const imgs={};
     const setImg=(t,unit,im)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)};
-    const loadSlime=k=>{const s=SLIMES[k];texOK=0;const go=im=>{if(si!==k)return;imgAsp=im.width/im.height;setImg(tT,0,im);texOK=1;buildUV()};if(imgs[k]&&imgs[k].complete&&imgs[k].naturalWidth)return go(imgs[k]);const im=new Image();im.onload=()=>go(im);im.src='assets/slime/s'+s.img+'.webp';imgs[k]=im};
+    const loadSlime=k=>{const s=SLIMES[k];texOK=0;const go=im=>{if(si!==k)return;imgAsp=im.width/im.height;setImg(tT,0,im);texOK=1;buildUV()};if(imgs[k]&&imgs[k].complete&&imgs[k].naturalWidth)return go(imgs[k]);const im=new Image();if(s.url)im.crossOrigin='anonymous';im.onload=()=>go(im);im.onerror=()=>{texOK=0};im.src=s.url||('assets/slime/s'+s.img+'.webp');imgs[k]=im};
     {const im=new Image();im.onload=()=>setImg(tM,1,im);im.src='assets/matcap.webp'}
     /* ---- mesh ---- */
     let W=1,H=1,dpr=1,GX=40,GY=72,NV=0,cell=1,ov=0;
@@ -1646,7 +1646,7 @@ function drawFinger(x,px,py,R,W,H,a){
       buildUV()}
     let uvU,uvV;
     function buildUV(){if(!rx)return;uvU=new Float32Array(NV);uvV=new Float32Array(NV);const sa=(W+2*ov)/(H+2*ov);let sx=1,sy=1;if(sa>imgAsp)sy=imgAsp/sa;else sx=sa/imgAsp;
-      for(let k=0;k<NV;k++){const u=(rx[k]+ov)/(W+2*ov),v=(ry[k]+ov)/(H+2*ov);uvU[k]=.5+(u-.5)*sx;uvV[k]=.5+(v-.5)*sy}}
+      const cr=SLIMES[si].crop||1;for(let k=0;k<NV;k++){const u=(rx[k]+ov)/(W+2*ov),v=(ry[k]+ov)/(H+2*ov);uvU[k]=.5+(u-.5)*sx*cr;uvV[k]=.5+(v-.5)*sy*cr}}
     build();const onRs=()=>{build()};addEventListener('resize',onRs);
     /* ---- sounds: reference-matched samples, synth fallback ---- */
     /* hands-on-slime foley (generated from the reference video) */
