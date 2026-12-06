@@ -1667,7 +1667,7 @@ function drawFinger(x,px,py,R,W,H,a){
   /* ---------- PLAY in real 3D: free rotation, presses dent the model, cracks live on its surface ---------- */
   function play3(i){
     playing=i;const q=P[i],wax=q.kind==='wax';save('toyTab',isW(i)?'wax':'soft');save('last_'+(isW(i)?'wax':'soft'),i);
-    w.innerHTML=`${toyHead(isW(i)?'wax':'soft')}<div class="nrow"><div class="nchip"><i></i><b></b><span></span></div><button class="yib sm" data-a="all" aria-label="Glass wall">${ICO.wall}</button></div><div class="cw studio"><canvas class="g3"></canvas><span class="sqhint">${wax?'tap for a small crack · press &amp; hold for a big one · drag to turn':'press to squish · two fingers to stretch · drag to turn it any way'}</span><div class="ld3">loading 3D…</div></div><div class="tray"><button class="yib big" data-a="fresh" aria-label="Fresh one">${ICO.reset}</button><button class="yib nav" data-a="prev" aria-label="Previous">‹</button><div class="strip">${P.map((qq,j)=>`<button class="mini ${isW(j)!==isW(i)?'x':''} ${j===i?'on':''}" data-j="${j}" aria-label="${qq.zh}"><img src="assets/sq/${qq.id}.webp" alt="" loading="lazy" decoding="async"><canvas></canvas></button>`).join('')}</div><button class="yib nav" data-a="next" aria-label="Next">›</button></div>`;bindHead();
+    w.innerHTML=`${toyHead(isW(i)?'wax':'soft')}<div class="nrow"><div class="nchip"><i></i><b></b><span></span></div><button class="yib sm" data-a="all" aria-label="Glass wall">${ICO.wall}</button></div><div class="cw studio"><canvas class="g3"></canvas><span class="sqhint">${wax?'tap = small crack · hold = big crack · moulds like clay':'press to squish · two fingers to stretch · drag to turn it any way'}</span><div class="ld3">loading 3D…</div></div><div class="tray"><button class="yib big" data-a="fresh" aria-label="Fresh one">${ICO.reset}</button><button class="yib nav" data-a="prev" aria-label="Previous">‹</button><div class="strip">${P.map((qq,j)=>`<button class="mini ${isW(j)!==isW(i)?'x':''} ${j===i?'on':''}" data-j="${j}" aria-label="${qq.zh}"><img src="assets/sq/${qq.id}.webp" alt="" loading="lazy" decoding="async"><canvas></canvas></button>`).join('')}</div><button class="yib nav" data-a="next" aria-label="Next">›</button></div>`;bindHead();
     const cw=w.querySelector('.cw'),cv=w.querySelector('.g3'),nm=w.querySelector('.nchip b'),sub=w.querySelector('.nchip span'),ld=w.querySelector('.ld3');w.querySelector('.nchip i').style.background=wax?'#C9A27E':'#7FB36E';
     const bg=makeCanvas(cw);cw.insertBefore(bg.c,cv);const fx=makeCanvas(cw);fx.c.style.cssText+=';position:absolute;inset:0;z-index:2;pointer-events:none';let FW=0,FH=0;const FL=[];
     const V=View3(cv);if(!V){cleanPlay=null;return play2(i)}
@@ -1727,10 +1727,12 @@ function drawFinger(x,px,py,R,W,H,a){
       if(press){if(wax&&!press.soft&&o.f-o.fpk>.2){o.fpk=o.f;const h3=V.pick(x,y);if(h3){crack(h3,.4+.6*o.f,x,y);lastHold=performance.now()}}return}
       if(pend===o&&o.moved>4)pend=null;
       if(!pend){V.rotate(dx,dy);const t=performance.now(),dt=Math.max(8,t-lastMove)/1000;lastMove=t;V.st.w=[dy/dt*.0105,dx/dt*.0105,0];tickAcc+=Math.hypot(dx,dy);if(tickAcc>70){tickAcc=0;if(ok()&&!(wax&&CR.length)){const tt=now();noise(tt,.01,{f:rnd(2600,3600),q:4,gain:.04});tone(tt,.02,{f:rnd(1400,1800),gain:.018})}}}});
-    const up=e=>{const o=ptr.get(e.pointerId);if(!o)return;ptr.delete(e.pointerId);if(ptr.size<2&&stretch!==1)stretchV-=(stretch-1)*1.5;
+    const bakeStretch=()=>{const k=stretch;if(Math.abs(k-1)<.02){stretch=1;return}const Rm=QM.mat(V.st.q),va=[Math.cos(sAx),-Math.sin(sAx),0];const a=[Rm[0]*va[0]+Rm[1]*va[1]+Rm[2]*va[2],Rm[3]*va[0]+Rm[4]*va[1]+Rm[5]*va[2],Rm[6]*va[0]+Rm[7]*va[1]+Rm[8]*va[2]];const P=V.st.m.pos,ip=1/Math.sqrt(k);
+      for(let v=0;v<P.length;v+=3){const d=P[v]*a[0]+P[v+1]*a[1]+P[v+2]*a[2];for(let c=0;c<3;c++){const along=d*a[c],perp=P[v+c]-along;P[v+c]=along*k+perp*ip}}let R=0;for(let v=0;v<P.length;v+=3)R=Math.max(R,Math.hypot(P[v],P[v+1],P[v+2]));if(R>1.25)for(let v=0;v<P.length;v++)P[v]*=1.25/R;V.updPos();stretch=1;stretchV=0};
+    const up=e=>{const o=ptr.get(e.pointerId);if(!o)return;const was2=ptr.size===2;ptr.delete(e.pointerId);if(was2&&wax)bakeStretch();else if(ptr.size<2&&stretch!==1)stretchV-=(stretch-1)*1.5;
       if(pend===o){pend=null;startPress(o,true)}
       if(press&&wax&&!press.soft&&settings.haptic&&!navigator.vibrate)iosTick(press.m2?2:1);
-      if(press&&wax){const D=V.st.dents[0],dir=V.st.dd[0],w0=D[3],dr=V.st.dr||.3,P=V.st.m.pos;if(w0>.02){if(!V.st.cum)V.st.cum=new Float32Array(P.length/3);for(let v=0;v<P.length/3;v++){const dx=P[v*3]-D[0],dy=P[v*3+1]-D[1],dz=P[v*3+2]-D[2],f=w0*Math.exp(-(dx*dx+dy*dy+dz*dz)/(dr*dr));if(f<.003)continue;const lim=Math.max(0,.22-V.st.cum[v]),mv=Math.min(lim,f*.17);V.st.cum[v]+=mv;P[v*3]-=dir[0]*mv;P[v*3+1]-=dir[1]*mv;P[v*3+2]-=dir[2]*mv}V.updPos();D[3]=0;amt=0;amtV=0}if(press.soft&&peeledAt(press.hit.uv))fingerprint(press.hit.uv)}
+      if(press&&wax){const D=V.st.dents[0],dir=V.st.dd[0],w0=D[3],dr=V.st.dr||.3,P=V.st.m.pos;if(w0>.02){if(!V.st.cum)V.st.cum=new Float32Array(P.length/3);for(let v=0;v<P.length/3;v++){const dx=P[v*3]-D[0],dy=P[v*3+1]-D[1],dz=P[v*3+2]-D[2],f=w0*Math.exp(-(dx*dx+dy*dy+dz*dz)/(dr*dr));if(f<.003)continue;const lim=Math.max(0,.38-V.st.cum[v]),mv=Math.min(lim,f*.17);V.st.cum[v]+=mv;P[v*3]-=dir[0]*mv;P[v*3+1]-=dir[1]*mv;P[v*3+2]-=dir[2]*mv}V.updPos();D[3]=0;amt=0;amtV=0}if(press.soft&&peeledAt(press.hit.uv))fingerprint(press.hit.uv)}
       else if(press&&!wax){softRel();buzz(4);amtV-=amt*2.5}if(press)relSoft=!!press.soft||!wax;press=null;if(performance.now()-lastMove>90)V.st.w=V.st.w.map(v=>v*.2)};
     cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
     let tPrev=performance.now();
@@ -1740,17 +1742,18 @@ function drawFinger(x,px,py,R,W,H,a){
       let charge=0;if(press&&wax&&!press.soft){const o=[...ptr.values()][0]||{};const tfv=(tf>0&&tf<1)?tf:0;charge=Math.min(1,Math.max((t-press.t)/900,tfv*1.1));
         if(charge>.45&&!press.m1){press.m1=1;crack(press.hit,.55+.15*(o.f||.45),o.x0,o.y0)}
         if(charge>.96&&!press.m2){press.m2=1;crack(press.hit,1,o.x0,o.y0);lastHold=t}}
-      const target=press?(wax&&!press.soft?(.1+.4*charge)*(.6+.4*(1-sf))+.75*sf*charge:(.3+.75*sf)):0;
-      if(sf<.35){amtV+=((target-amt)*(press?40:90))*dt;amtV*=press?.8:.88;amt+=amtV*dt;if(amt<-.4)amt=-.4}
+      const target=press?(wax?(press.soft?.35+.45*Math.min(1,(t-press.t)/900):.18+.55*charge):(.3+.75*sf)):0;
+      if(wax){amt+=(target-amt)*Math.min(1,dt*(press?3.2:0));amtV=0}
+      else if(sf<.35){amtV+=((target-amt)*(press?40:90))*dt;amtV*=press?.8:.88;amt+=amtV*dt;if(amt<-.4)amt=-.4}
       else{const rate=press?4.2:(.55+(1-sf)*1.2);amt+=(target-amt)*Math.min(1,dt*rate);amtV=0}
-      V.st.dr=.3+.18*sf;V.st.dents[0][3]=amt*(.45+.55*sf);
-      for(let d=1;d<4;d++){V.st.dents[d][3]*=Math.pow(.45,dt)}
+      V.st.dr=wax?.34:.3+.18*sf;V.st.dents[0][3]=wax?amt:amt*(.45+.55*sf);
+      if(!wax)for(let d=1;d<4;d++){V.st.dents[d][3]*=Math.pow(.45,dt)}
       if(press&&wax&&!press.soft&&amt<target*.92&&t-(press.lc||0)>rnd(30,70)){press.lc=t;microCrackle(.12+.25*(target-amt),q,Math.min(1,CR.length/18))}
       if(press&&press.m2&&wax&&!press.soft&&expo()<1&&t-lastHold>620&&ptr.size===1){lastHold=t;const o=[...ptr.values()][0],held=(t-press.t)/1000,hx=o.x0,hy=o.y0;const h2=press.hit;if(h2&&!peeledAt(h2.uv))crack(h2,.35+held*.22+(o.f||.45)*.35,hx,hy);if(held>1.2)peelAround(press.hit.uv,hx,hy,.5)}
       if(press&&wax&&(press.soft||expo()>=.35)&&t-lastHold>1100){lastHold=t;softHold()}
       if(press&&!wax&&t-lastHold>1100){lastHold=t;softHold()}
-      if(ptr.size<2){stretchV+=(1-stretch)*60*dt;stretchV*=.9;stretch+=stretchV*dt*3}
-      const sq=amt*(.04+.1*(wax?expo():1)),k=stretch,c=Math.cos(sAx),s=Math.sin(-sAx),inv=1/Math.sqrt(k);
+      if(ptr.size<2&&!wax){stretchV+=(1-stretch)*60*dt;stretchV*=.9;stretch+=stretchV*dt*3}
+      const sq=wax?0:amt*.14,k=stretch,c=Math.cos(sAx),s=Math.sin(-sAx),inv=1/Math.sqrt(k);
       const A=[c*c*k+s*s*inv,c*s*(k-inv),c*s*(k-inv),s*s*k+c*c*inv];
       V.st.sq=[A[0]*(1+sq*.5),A[1],0,A[2],A[3]*(1-sq),0,0,0,1+sq*.5];
       if(!ptr.size){const W=V.st.w;const sp=Math.hypot(W[0],W[1]);if(sp>.002){V.rotate(W[1]/.0105*dt,W[0]/.0105*dt);V.st.w=W.map(v=>v*Math.pow(.25,dt))}else{V.st.idle+=dt;if(V.st.idle>2.5)V.rotate(12*dt,0)}}
