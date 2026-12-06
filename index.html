@@ -1676,7 +1676,7 @@ function drawFinger(x,px,py,R,W,H,a){
     const force=e=>{const p=e.pressure;if(e.pointerType==='touch'||e.pointerType==='pen'){if(p>0&&p!==.5&&p!==1)return Math.min(1,p*1.25);const r=Math.max(e.width||0,e.height||0);if(r>2)return Math.max(.15,Math.min(1,(r-10)/28))}return .45};
     const keyC='crk3_'+q.id;let CR=load(keyC,[]);const keyP='peel3_'+q.id;let PE=load(keyP,[]);let EX=0;const mc=document.createElement('canvas');mc.width=mc.height=64;const measure=()=>{if(!wax||!V.st||!V.st.texC)return;const x=mc.getContext('2d');x.clearRect(0,0,64,64);x.drawImage(V.st.texC,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let a=0,n=0;for(let i=3;i<d.length;i+=4){if(d[i]>8){n++;if(d[i]<235)a++}}EX=n?a/n:0};const expo=()=>wax?Math.min(1,EX/.32):1;
     const label=()=>{const cnt=load('sq_'+q.id,0);nm.textContent=q.zh;sub.textContent=wax?`${cnt} × · wax ${Math.round((1-expo())*100)}% left`:`${cnt} ×`};label();
-    const shadow=()=>{const {w:W,h:H}=bg.fit();const x=bg.ctx;x.clearRect(0,0,W,H);const g=x.createRadialGradient(W/2,H*.86,2,W/2,H*.86,W*.34);g.addColorStop(0,'rgba(90,60,80,.18)');g.addColorStop(1,'rgba(90,60,80,0)');x.fillStyle=g;x.save();x.translate(W/2,H*.86);x.scale(1,.18);x.translate(-W/2,-H*.86);x.beginPath();x.arc(W/2,H*.86,W*.34,0,7);x.fill();x.restore()};
+    const shadow=()=>{const {w:W,h:H}=bg.fit();bg.ctx.clearRect(0,0,W,H)};
     const onR=()=>{V.resize();shadow();({w:FW,h:FH}=fx.fit())};
     M3.load(q.id).then(m=>{if(!run)return;V.set(m,wax?{gloss:70,spec:.5,wxm:1}:{gloss:16,spec:.12,wxm:.25});CR.forEach(c=>paintCrack(V,c[0],c[1],c[2],c[3]||inner));PE.forEach(c=>paintChip(V,c[0],c[1],inner,c[2]));measure();label();onR();ready=true;ld.remove()}).catch(()=>{if(run){cleanPlay();cleanPlay=null;play2(i)}});
     addEventListener('resize',onR);requestAnimationFrame(onR);
@@ -2198,7 +2198,7 @@ html,body{background:#EFE7DC!important}
 .ylogo{display:flex;flex-direction:column;align-items:center;line-height:1;color:#3A3633;padding:0 2px}
 .ylogo b{font:600 23px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em}
 .ylogo small{font:500 9.5px/1 "Noto Sans JP","Hiragino Sans",sans-serif;letter-spacing:.32em;margin:4px -.32em 0 0;color:#8C8782}
-.g3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1}
+.g3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;filter:drop-shadow(0 4px 14px rgba(90,60,80,.22)) drop-shadow(0 0 2px rgba(90,60,80,.12))}
 .ld3{position:absolute;inset:0;display:grid;place-items:center;font:700 12px "Zen Maru Gothic",Nunito,sans-serif;color:var(--soft);pointer-events:none}
 .ystreak{margin-left:auto;display:flex;align-items:center;gap:7px;background:#fff;border-radius:999px;padding:8px 13px;box-shadow:var(--sh);font:700 11.5px "Zen Maru Gothic",sans-serif;color:var(--ink);white-space:nowrap}
 .ystreak i{width:3px;height:3px;border-radius:50%;background:var(--soft)}
