@@ -33,7 +33,7 @@ Persistent state uses `localStorage` keys prefixed `tidytouch_` (helpers `save(k
 
 - Bottom nav: **Toys · Play · Listen · Me**. Toys has 4 tabs: **Crackle** (wax squishies) · **Squish** (soft) · **Slime** · **Tangle** (3D knot).
 - Collection screen = the tiled **glass wall** (plum, olive, clear lilac, marble swirl, bubbly glass), squishies "frozen" in a grid.
-- Look: macaron soft UI on cream, unisex (not Y2K). Logo is a plain dark lowercase "yurumo" wordmark with small grey "ゆるも" under it (MUJI-like).
+- Look: macaron soft UI on cream, unisex (not Y2K). Font: **Yomogi** (Google Fonts, handwritten) everywhere in the app, Zen Maru Gothic as fallback. Logo is a plain dark lowercase "yurumo" wordmark with small grey "ゆるも" under it (MUJI-like).
 - Removed on request: custard bun (yolkbun) and strawberry daifuku — do not bring back.
 
 ### 3D toys (`View3`, WebGL1)
@@ -54,6 +54,7 @@ Persistent state uses `localStorage` keys prefixed `tidytouch_` (helpers `save(k
 - ↻ resets wax, cracks and shape.
 
 ### Soft squishies (Squish)
+- Yuki preferred the earlier soft look: fine surface grain, soft rim light, deeper dent with a slight puffy rim (pushed in one shared direction so patterns never fold/shard). Shader flag `sft`.
 - Slow memory-foam rebound. Keep the original texture/pattern and colour when pressed (no folding, no colour wash), especially breads.
 
 ### Slime (`playSlime`, full screen)
@@ -72,7 +73,7 @@ Persistent state uses `localStorage` keys prefixed `tidytouch_` (helpers `save(k
 
 ## Deploy checklist
 1. Edit `index.html` (and assets).
-2. Bump `const V='yurumo-vNN'` in `sw.js` (currently v34), or phones keep the old cached version.
+2. Bump `const V='yurumo-vNN'` in `sw.js` (currently v35), or phones keep the old cached version.
 3. Run the tests (below).
 4. Commit, then `git push origin main && git push origin main:gh-pages`.
 

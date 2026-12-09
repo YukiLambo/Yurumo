@@ -8,7 +8,7 @@
 <title>Yurumo ゆるも</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Yurumo"><meta name="theme-color" content="#FBF6EF">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@500;700&family=Nunito:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;700;800&family=Syncopate:wght@700&family=VT323&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Yomogi&family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@500;700&family=Nunito:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;700;800&family=Syncopate:wght@700&family=VT323&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tender, unhurried, pastel craft-desk
    IDEA: a little desk-organiser box with drawers (stations)
@@ -1774,7 +1774,7 @@ function drawFinger(x,px,py,R,W,H,a){
     const label=()=>{const cnt=load('sq_'+q.id,0);nm.textContent=q.zh;sub.textContent=wax?`${cnt} × · wax ${Math.round((1-expo())*100)}% left`:`${cnt} ×`};label();
     const shadow=()=>{const {w:W,h:H}=bg.fit();bg.ctx.clearRect(0,0,W,H)};
     const onR=()=>{V.resize();shadow();({w:FW,h:FH}=fx.fit())};
-    const START={wavo:[.95,-.25,.35]};M3.load(q.id).then(m=>{if(!run)return;if(START[q.id]){const[rx,ry,rz]=START[q.id];V.st.q=QM.norm(QM.mul(QM.ax(0,0,1,rz),QM.mul(QM.ax(0,1,0,ry),QM.ax(1,0,0,rx))))}V.set(m,wax?{gloss:70,spec:.5,wxm:1}:{gloss:16,spec:.12,wxm:.25});V.st.waxCol=[q.g1||'#ffffff',q.g2||'#dddddd'];CR.forEach(c=>paintCrack(V,c[0],c[1],c[2],c[3]||inner));PE.forEach(c=>paintChip(V,c[0],c[1],inner,c[2]));measure();label();onR();ready=true;ld.remove()}).catch(()=>{if(run){cleanPlay();cleanPlay=null;play2(i)}});
+    const START={wavo:{q:[.0063,.7332,.4695,.4919]}};M3.load(q.id).then(m=>{if(!run)return;const S0=START[q.id];if(S0){if(S0.q)V.st.q=QM.norm(S0.q.slice());else{const[rx,ry,rz]=S0;V.st.q=QM.norm(QM.mul(QM.ax(0,0,1,rz),QM.mul(QM.ax(0,1,0,ry),QM.ax(1,0,0,rx))))}}V.set(m,wax?{gloss:70,spec:.5,wxm:1}:{gloss:16,spec:.12,wxm:.25});V.st.waxCol=[q.g1||'#ffffff',q.g2||'#dddddd'];CR.forEach(c=>paintCrack(V,c[0],c[1],c[2],c[3]||inner));PE.forEach(c=>paintChip(V,c[0],c[1],inner,c[2]));measure();label();onR();ready=true;ld.remove()}).catch(()=>{if(run){cleanPlay();cleanPlay=null;play2(i)}});
     addEventListener('resize',onR);requestAnimationFrame(onR);
     /* minis */
     const minis=[...w.querySelectorAll('.mini')];minis.forEach((mm,j)=>{mm.onclick=()=>go2(j);const im=mm.querySelector('img');im.onload=()=>mm.classList.add('ph');im.onerror=()=>{im.remove();if(mm.classList.contains('x'))return;const c2=mm.querySelector('canvas'),z=c2.clientWidth||54,dp=Math.min(2,devicePixelRatio||1);c2.width=z*dp;c2.height=z*dp;const x=c2.getContext('2d');x.setTransform(dp,0,0,dp,0,0);const E=topExtent(P[j]),r=Math.min(z*.38/E.w,z*.38/E.h);x.translate(z/2,z/2);drawTop(x,r,P[j],[],0)}});
@@ -2151,10 +2151,10 @@ function View3(canvas){
   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false});if(!gl)return null;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
   const pr=gl.createProgram();
-  gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec3 n;attribute vec2 u;uniform mat3 R;uniform float sc;uniform vec3 T;uniform mat4 pj;uniform mat3 sq,sqn;uniform vec4 dn[4];uniform vec3 dd[4];uniform vec2 wl;
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec3 n;attribute vec2 u;uniform mat3 R;uniform float sc;uniform vec3 T;uniform mat4 pj;uniform mat3 sq,sqn;uniform vec4 dn[4];uniform vec3 dd[4];uniform vec2 wl;uniform float sft;
 float th(float x){float e=exp(2.*min(x,10.));return (e-1.)/(e+1.);}
 float sc2(float v,float L){float a=abs(v),k=.82*L;return a<k?v:sign(v)*(k+(L-k)*th((a-k)/(L-k)));}uniform float dr;varying vec2 vu;varying vec3 vn,vp;varying float vd;
-void main(){vec3 q=p;vec3 nm=n;vd=0.;for(int i=0;i<4;i++){float d=distance(p,dn[i].xyz);float f=dn[i].w*exp(-d*d/(dr*dr));vd+=f;q-=dd[i]*f*.17;vec3 gr=f*(-2.*(p-dn[i].xyz)/(dr*dr));nm+=(gr-dot(gr,n)*n)*.17*1.6;}
+void main(){vec3 q=p;vec3 nm=n;vd=0.;for(int i=0;i<4;i++){float d=distance(p,dn[i].xyz);float f=dn[i].w*exp(-d*d/(dr*dr));vd+=f;if(sft>.5){q-=dd[i]*f*.26;q+=dd[i]*dn[i].w*.04*exp(-pow((d-dr*1.5)/(dr*.6),2.));}else{q-=dd[i]*f*.17;vec3 gr=f*(-2.*(p-dn[i].xyz)/(dr*dr));nm+=(gr-dot(gr,n)*n)*.17*1.6;}}
 vec3 off=sq*(R*q);off.x=sc2(off.x,wl.x);off.y=sc2(off.y,wl.y);vec3 e=off*sc+T;vp=e;vn=normalize(sqn*(R*normalize(nm)));vu=u;gl_Position=pj*vec4(e,1.);}`));
   gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D t,pm,mc;uniform float gl2,sp,shf,tm,wxm,mco;varying vec2 vu;varying vec3 vn,vp;varying float vd;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -2162,12 +2162,12 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),
 void main(){vec4 P=texture2D(pm,vu);float m=P.b;vec2 dir=(P.rg-.5)*2.;float ph=h(floor(P.rg*31.));
 vec2 uv=vu+dir*m*shf*(.85+.3*ph);vec4 c=texture2D(t,uv);vec4 P2=texture2D(pm,uv);float gap=m*step(.03,distance(P2.rg,P.rg))*step(.0004,shf);
 vec3 N=normalize(vn);if(!gl_FrontFacing)N=-N;float wx=step(.9,c.a);
-float bn=ns(vu*700.)*.6+ns(vu*1900.)*.4;N=normalize(N+(bn-.5)*(wx>.5&&wxm>.5?.08:0.)*vec3(1.,1.,.0)+vec3(dir,0.)*m*.25*(.5+shf*60.));
+float bn=ns(vu*700.)*.6+ns(vu*1900.)*.4;N=normalize(N+(bn-.5)*(wx>.5&&wxm>.5?.08:(wxm<.5?.06:0.))*vec3(1.,1.,.0)+vec3(dir,0.)*m*.25*(.5+shf*60.));
 vec3 V=normalize(-vp),L=normalize(vec3(-.45,.75,.55)),L2=normalize(vec3(.7,-.15,.45));
 vec2 muv=vec2(N.x*.48+.5,.5-N.y*.48);vec3 mcl=texture2D(mc,muv).rgb;float dA=.66+.42*max(dot(N,L),0.)+.08*max(dot(N,L2),0.)+.04*N.y;float d=mix(dA,.42+.78*dot(mcl,vec3(.333)),mco);vec3 H=normalize(L+V);float s=pow(max(dot(N,H),0.),gl2)*sp;
 vec3 Rf=reflect(-V,N);float env=smoothstep(.5,.95,Rf.y)*.4+smoothstep(.75,1.,-Rf.x*.75+Rf.y*.35)*.3;float fr=pow(1.-max(dot(N,V),0.),3.);
-vec3 col=c.rgb*d;if(wx>.5&&wxm>.5){col+=vec3(s)+vec3(env*(.2+fr*.8))*wxm;}else if(wxm>.5){float g2=ns(vu*600.);col=c.rgb*d*(.97+.05*g2)+c.rgb*fr*.1;}else{col=c.rgb*d+vec3(s*.18);}col*=1.-clamp(vd,0.,1.)*.1;
-col+=vec3(fr*(wx>.5&&wxm>.5?.14:.04));col=mix(col,col*.3,gap*.9);gl_FragColor=vec4(col,1.);}`));
+float dW=mix(d,1.,.62);vec3 col=c.rgb*(wxm>.5?dW:d);if(wx>.5&&wxm>.5){col+=vec3(s)*.55+vec3(env*(.2+fr*.8))*wxm*.45;}else if(wxm>.5){float g2=ns(vu*600.);col=c.rgb*d*(.97+.05*g2)+c.rgb*fr*.1;}else{float po=ns(vu*1500.)*.6+ns(vu*3600.)*.4;col=col*(.95+.09*po)*1.04+c.rgb*fr*.3+vec3(pow(fr,1.6)*.12)+c.rgb*.07*(1.-d)+vec3(s*.3);}col*=1.-clamp(vd,0.,1.)*(wxm<.5?.28:.1);
+col+=vec3(fr*(wx>.5&&wxm>.5?.07:(wxm<.5?.14:.04)));col=mix(col,col*.3,gap*.9);gl_FragColor=vec4(col,1.);}`));
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);const U=k=>gl.getUniformLocation(pr,k),A=k=>gl.getAttribLocation(pr,k);
   const st={q:QM.norm(QM.mul(QM.ax(1,0,0,.3),QM.ax(0,1,0,-.5))),w:[0,0,0],dents:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],dd:[[0,0,1],[0,0,1],[0,0,1],[0,0,1]],sq:[1,0,0,0,1,0,0,0,1],m:null,tex:null,texC:null,W:1,H:1,sc:1,dist:4,gloss:40,spec:.35,idle:0};
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.disable(gl.CULL_FACE);
@@ -2188,7 +2188,7 @@ col+=vec3(fr*(wx>.5&&wxm>.5?.14:.04));col=mix(col,col*.3,gap*.9);gl_FragColor=ve
   function fitScale(){const a=st.W/st.H,half=Math.tan(fov/2)*st.dist;return Math.min(half*.78,half*a*.82)}
   function draw(){if(!st.m)return;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);st.sc=fitScale();
     gl.uniformMatrix3fv(U('R'),false,QM.mat(st.q));gl.uniform1f(U('sc'),st.sc);gl.uniform3f(U('T'),0,0,-st.dist);gl.uniformMatrix4fv(U('pj'),false,proj());gl.uniformMatrix3fv(U('sq'),false,st.sq);gl.uniformMatrix3fv(U('sqn'),false,inv3(st.sq));{const hh=Math.tan(fov/2)*st.dist,hw=hh*st.W/st.H;st.wl=[hw*.97/st.sc,hh*.9/st.sc];gl.uniform2f(U('wl'),st.wl[0],st.wl[1])}
-    gl.uniform4fv(U('dn'),st.dents.flat());gl.uniform3fv(U('dd'),st.dd.flat());gl.uniform1f(U('dr'),st.dr||.3);gl.uniform1f(U('gl2'),st.gloss);gl.uniform1f(U('sp'),st.spec);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,st.tex);gl.uniform1i(U('t'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,st.pmT);gl.uniform1i(U('pm'),1);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,MCAP.tex(gl)||st.pmT);gl.uniform1i(U('mc'),2);gl.uniform1f(U('mco'),MCAP.ok?1:0);gl.uniform1f(U('shf'),st.shf||0);gl.uniform1f(U('tm'),st.tm||0);gl.uniform1f(U('wxm'),st.wxm==null?1:st.wxm);
+    gl.uniform4fv(U('dn'),st.dents.flat());gl.uniform3fv(U('dd'),st.dd.flat());gl.uniform1f(U('dr'),st.dr||.3);gl.uniform1f(U('gl2'),st.gloss);gl.uniform1f(U('sp'),st.spec);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,st.tex);gl.uniform1i(U('t'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,st.pmT);gl.uniform1i(U('pm'),1);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,MCAP.tex(gl)||st.pmT);gl.uniform1i(U('mc'),2);gl.uniform1f(U('mco'),MCAP.ok?1:0);gl.uniform1f(U('shf'),st.shf||0);gl.uniform1f(U('tm'),st.tm||0);gl.uniform1f(U('wxm'),st.wxm==null?1:st.wxm);gl.uniform1f(U('sft'),(st.wxm==null?1:st.wxm)<.5?1:0);
     gl.drawElements(gl.TRIANGLES,st.m.ni,gl.UNSIGNED_SHORT,0)}
   /* ray pick in object space → {p:[x,y,z], uv:[u,v], n} */
   function pick(cx,cy){if(!st.m)return null;const a=st.W/st.H,t=Math.tan(fov/2);const dx=(cx/st.W*2-1)*t*a,dy=-(cy/st.H*2-1)*t;const Rm=QM.mat(st.q);
@@ -2343,7 +2343,7 @@ go('toys');
 <style>
 /* ================= Yurumo v2 · macaron soft ================= */
 html,body{background:#EFE7DC!important}
-#app.v2{--bg:#FBF6EF;--ink:#4A4250;--soft:#A79EAD;--card:#fff;--pist:#CFE8C4;--pistd:#3F6B33;--straw:#F7CFD8;--lemon:#F6EBB0;--lav:#DCD3F2;--mint:#C8EDE3;--plum:#6E2F4C;--sh:0 3px 10px rgba(122,106,128,.12);background:var(--bg)!important;color:var(--ink);font-family:"Zen Maru Gothic",Nunito,ui-rounded,system-ui,sans-serif}
+#app.v2{--bg:#FBF6EF;--ink:#4A4250;--soft:#A79EAD;--card:#fff;--pist:#CFE8C4;--pistd:#3F6B33;--straw:#F7CFD8;--lemon:#F6EBB0;--lav:#DCD3F2;--mint:#C8EDE3;--plum:#6E2F4C;--sh:0 3px 10px rgba(122,106,128,.12);background:var(--bg)!important;color:var(--ink);font-family:"Yomogi","Zen Maru Gothic",Nunito,ui-rounded,system-ui,sans-serif}
 #app.v2 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #app.v2:not(.ingame) header{display:none!important}
 #app.v2 header{background:var(--bg)!important;border:0!important;padding:calc(env(safe-area-inset-top) + 10px) 14px 6px!important;justify-content:flex-start!important}
@@ -2351,7 +2351,7 @@ html,body{background:#EFE7DC!important}
 #app.v2 header .lsq{display:none}
 #app.v2 #back{background:#fff!important;border:0!important;border-radius:50%!important;box-shadow:var(--sh)!important;color:var(--ink)!important;width:40px!important;height:40px!important;margin:0!important}
 #app.v2 #back svg{stroke:var(--ink)}
-#app.v2 #title{font:900 18px "Zen Maru Gothic",Nunito,sans-serif!important;color:var(--ink)!important;margin-left:10px;letter-spacing:0!important;text-shadow:none!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+#app.v2 #title{font:900 18px "Yomogi","Zen Maru Gothic",Nunito,sans-serif!important;color:var(--ink)!important;margin-left:10px;letter-spacing:0!important;text-shadow:none!important;background:none!important;-webkit-text-fill-color:currentColor!important}
 #app.v2 #title small{display:none}
 #app.v2.ingame #ytop,#app.v2.ingame #ynav{display:none}
 #ytop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 12px) 16px 8px;flex:none}
@@ -2360,17 +2360,17 @@ html,body{background:#EFE7DC!important}
 .ylogo small{font:500 9.5px/1 "Noto Sans JP","Hiragino Sans",sans-serif;letter-spacing:.32em;margin:4px -.32em 0 0;color:#8C8782}
 .g3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;filter:drop-shadow(0 4px 14px rgba(90,60,80,.22)) drop-shadow(0 0 2px rgba(90,60,80,.12))}
 #app.v2 .mini img{width:100%;height:100%;object-fit:contain;padding:4px;display:block}#app.v2 .mini.ph canvas{display:none}#app.v2 .mini img+canvas{position:absolute;inset:0}#app.v2 .mini{position:relative}
-.ld3{position:absolute;inset:0;display:grid;place-items:center;font:700 12px "Zen Maru Gothic",Nunito,sans-serif;color:var(--soft);pointer-events:none}
-.ystreak{margin-left:auto;display:flex;align-items:center;gap:7px;background:#fff;border-radius:999px;padding:8px 13px;box-shadow:var(--sh);font:700 11.5px "Zen Maru Gothic",sans-serif;color:var(--ink);white-space:nowrap}
+.ld3{position:absolute;inset:0;display:grid;place-items:center;font:700 12px "Yomogi","Zen Maru Gothic",Nunito,sans-serif;color:var(--soft);pointer-events:none}
+.ystreak{margin-left:auto;display:flex;align-items:center;gap:7px;background:#fff;border-radius:999px;padding:8px 13px;box-shadow:var(--sh);font:700 11.5px "Yomogi","Zen Maru Gothic",sans-serif;color:var(--ink);white-space:nowrap}
 .ystreak i{width:3px;height:3px;border-radius:50%;background:var(--soft)}
 .yib{width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink);padding:0;flex:none;transition:transform .12s}
 .yib:active{transform:scale(.92)}
 .yib svg{width:19px;height:19px}
 .yib.sm{width:34px;height:34px}.yib.sm svg{width:16px;height:16px}
 .yib.big{width:54px;height:54px}.yib.big svg{width:22px;height:22px}
-.yib.nav{width:28px;height:28px;font:900 17px/1 "Zen Maru Gothic",sans-serif;box-shadow:none;background:transparent;color:var(--soft)}
+.yib.nav{width:28px;height:28px;font:900 17px/1 "Yomogi","Zen Maru Gothic",sans-serif;box-shadow:none;background:transparent;color:var(--soft)}
 #ynav{flex:none;display:flex;justify-content:space-around;background:rgba(255,255,255,.94);border-top:1px solid rgba(74,66,80,.06);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:6}
-#ynav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:#A79EAD;font:700 11px "Zen Maru Gothic",sans-serif;padding:0}
+#ynav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:#A79EAD;font:700 11px "Yomogi","Zen Maru Gothic",sans-serif;padding:0}
 #ynav .ni{width:54px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .2s}
 #ynav .ni svg{width:21px;height:21px}
 #ynav button.on{color:var(--pistd);font-weight:900}#ynav button.on .ni{background:var(--pist)}
@@ -2378,16 +2378,16 @@ html,body{background:#EFE7DC!important}
 /* toys */
 #app.v2 .col{padding:2px 16px 8px!important;background:var(--bg)!important}
 .tabs4{flex:none;display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--sh)}
-.tabs4 button{flex:1;border:0;background:none;border-radius:999px;padding:9px 0;font:700 13.5px "Zen Maru Gothic",sans-serif;color:var(--soft);transition:background .2s,color .2s}
+.tabs4 button{flex:1;border:0;background:none;border-radius:999px;padding:9px 0;font:700 13.5px "Yomogi","Zen Maru Gothic",sans-serif;color:var(--soft);transition:background .2s,color .2s}
 .tabs4 button.on{background:var(--pist);color:var(--pistd);font-weight:900}
 .nrow{flex:none;display:flex;align-items:center;gap:8px;margin-top:12px}
 #app.v2 .nchip{position:static!important;display:flex!important;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:7px 15px 7px 12px;box-shadow:var(--sh);text-align:left!important;pointer-events:none;max-width:78%;overflow:hidden}
 .nchip i{width:9px;height:9px;border-radius:50%;background:#7FB36E;flex:none}
-#app.v2 .nchip b{font:900 14px "Zen Maru Gothic",sans-serif!important;color:var(--ink)!important;text-shadow:none!important;display:inline!important;white-space:nowrap;letter-spacing:0!important}
-#app.v2 .nchip span{font:700 11px "Zen Maru Gothic",sans-serif!important;color:var(--soft)!important;display:inline!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.v2 .nchip b{font:900 14px "Yomogi","Zen Maru Gothic",sans-serif!important;color:var(--ink)!important;text-shadow:none!important;display:inline!important;white-space:nowrap;letter-spacing:0!important}
+#app.v2 .nchip span{font:700 11px "Yomogi","Zen Maru Gothic",sans-serif!important;color:var(--soft)!important;display:inline!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nrow .yib.sm{margin-left:auto}
 #app.v2 .cw,#app.v2 .cw.studio{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;flex:1;min-height:0}
-#app.v2 .sqhint{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:500 12px "Zen Maru Gothic",sans-serif;color:var(--soft);pointer-events:none;z-index:2;background:none;text-shadow:none}
+#app.v2 .sqhint{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:500 12px "Yomogi","Zen Maru Gothic",sans-serif;color:var(--soft);pointer-events:none;z-index:2;background:none;text-shadow:none}
 .tray{flex:none;display:flex;align-items:center;gap:6px;padding:4px 0 2px}
 #app.v2 .tray .strip{flex:1;padding:6px 3px;gap:8px}
 #app.v2 .mini{width:54px;height:54px;border-radius:17px;border:0!important;background:#fff!important;box-shadow:var(--sh)!important;transform:none!important}
@@ -2396,7 +2396,7 @@ html,body{background:#EFE7DC!important}
 .mini.sw i{display:block;width:34px;height:34px;margin:auto;border-radius:50%;box-shadow:inset 0 -3px 6px rgba(74,66,80,.12)}
 /* glass wall */
 .wallhead{flex:none;margin:2px 2px 8px}
-#app.v2.onwall .ctabs button{border:0;border-radius:999px;padding:8px 18px;font:700 13px "Zen Maru Gothic",sans-serif;letter-spacing:0;color:var(--soft);background:#fff;box-shadow:var(--sh)}
+#app.v2.onwall .ctabs button{border:0;border-radius:999px;padding:8px 18px;font:700 13px "Yomogi","Zen Maru Gothic",sans-serif;letter-spacing:0;color:var(--soft);background:#fff;box-shadow:var(--sh)}
 #app.v2.onwall .ctabs button.on{background:var(--lav);color:#4b3c86;font-weight:900;box-shadow:var(--sh)}
 #app.v2.onwall .cgrid2{background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(236,228,240,.6))!important;box-shadow:inset 0 0 0 1px #fff,0 10px 24px rgba(110,47,76,.12)!important;border-radius:16px!important;gap:3px!important;padding:4px!important}
 #app.v2.onwall .btile{filter:drop-shadow(0 2px 2px rgba(110,47,76,.22))}
@@ -2404,24 +2404,24 @@ html,body{background:#EFE7DC!important}
 #app.v2.onwall .plate::before,#app.v2.onwall .plate::after{display:none}
 #app.v2.onwall .plate .mbtn{background:var(--bg)!important;border:0!important;box-shadow:none!important;color:var(--plum)!important;border-radius:50%!important}
 #app.v2.onwall .lslot{background:none!important;box-shadow:none!important;border:0!important;color:var(--plum)!important}
-#app.v2.onwall .lslot b,#app.v2.onwall .lslot span{color:var(--plum)!important;text-shadow:none!important;font-family:"Zen Maru Gothic",sans-serif!important}
+#app.v2.onwall .lslot b,#app.v2.onwall .lslot span{color:var(--plum)!important;text-shadow:none!important;font-family:"Yomogi","Zen Maru Gothic",sans-serif!important}
 /* tab pages */
 .ytab{position:absolute;inset:0;overflow-y:auto;padding:4px 18px 18px;scrollbar-width:none}
 .ytab::-webkit-scrollbar{display:none}
-.yh{font:900 28px/1.1 "Zen Maru Gothic",sans-serif;margin:4px 0 2px;color:var(--ink);letter-spacing:-.01em}
-.ysub{font:500 12.5px "Zen Maru Gothic",sans-serif;color:var(--soft);margin:0 0 14px}
+.yh{font:900 28px/1.1 "Yomogi","Zen Maru Gothic",sans-serif;margin:4px 0 2px;color:var(--ink);letter-spacing:-.01em}
+.ysub{font:500 12.5px "Yomogi","Zen Maru Gothic",sans-serif;color:var(--soft);margin:0 0 14px}
 .gfeat{width:100%;border:0;border-radius:28px;background:var(--gc);display:flex;align-items:center;padding:18px 8px 18px 20px;text-align:left;box-shadow:var(--sh);color:var(--ink);margin-bottom:12px}
 .gfeat div{flex:1;display:flex;flex-direction:column;gap:3px}
-.gfeat small{font:900 10px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;letter-spacing:.16em;opacity:.6}
-.gfeat b{font:900 23px/1.1 "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}.gfeat span{font:500 12px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;opacity:.7}
-.gfeat em{font:900 12px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;font-style:normal;background:#fff;border-radius:999px;padding:8px 16px;align-self:flex-start;margin-top:8px}
+.gfeat small{font:900 10px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;letter-spacing:.16em;opacity:.6}
+.gfeat b{font:900 23px/1.1 "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}.gfeat span{font:500 12px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;opacity:.7}
+.gfeat em{font:900 12px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;font-style:normal;background:#fff;border-radius:999px;padding:8px 16px;align-self:flex-start;margin-top:8px}
 .gfeat canvas{width:132px;height:132px;flex:none}
 .glist{display:flex;flex-direction:column;gap:10px}
 .gcard{border:0;background:#fff;border-radius:22px;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;box-shadow:var(--sh);text-align:left;color:var(--ink)}
 .gcard .gi{width:58px;height:58px;border-radius:18px;background:var(--gc);display:block;flex:none}
 .gcard .gi canvas{width:100%;height:100%;display:block}
-.gcard .gt{flex:1;display:flex;flex-direction:column}.gcard b{font:900 15px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}.gcard small{font:500 11.5px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--soft)}
-.gar{font:900 22px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:#C9C1CE}
+.gcard .gt{flex:1;display:flex;flex-direction:column}.gcard b{font:900 15px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}.gcard small{font:500 11.5px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--soft)}
+.gar{font:900 22px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:#C9C1CE}
 .gcard:active,.gfeat:active{transform:scale(.98)}
 /* listen */
 .disc{position:relative;width:min(68vw,250px);aspect-ratio:1;margin:4px auto 14px}
@@ -2432,40 +2432,40 @@ html,body{background:#EFE7DC!important}
 .pbtn{position:absolute;right:-2px;bottom:4px;width:58px;height:58px;border-radius:50%;border:0;background:var(--plum);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px rgba(110,47,76,.3)}
 .pbtn svg{width:24px;height:24px;stroke:#fff!important}
 .mixer{display:flex;flex-direction:column;gap:12px;background:#fff;border-radius:24px;padding:16px 18px;box-shadow:var(--sh)}
-.ch{display:flex;flex-direction:column;gap:6px;font:700 13px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}
+.ch{display:flex;flex-direction:column;gap:6px;font:700 13px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}
 .ch input{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--d) 0 var(--v,50%),var(--c) var(--v,50%));outline:0;margin:0}
 .ch input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(74,66,80,.25)}
 .ch input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 6px rgba(74,66,80,.25)}
-.tmr{display:flex;align-items:center;gap:8px;margin-top:14px;font:900 12px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--soft)}
+.tmr{display:flex;align-items:center;gap:8px;margin-top:14px;font:900 12px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--soft)}
 .tmr span{margin-right:auto}
-.tmr button{border:0;border-radius:999px;background:#fff;box-shadow:var(--sh);padding:8px 13px;font:900 12px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--ink)}
+.tmr button{border:0;border-radius:999px;background:#fff;box-shadow:var(--sh);padding:8px 13px;font:900 12px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--ink)}
 .tmr button.on{background:var(--lav);color:#4b3c86}
 /* me */
 .mehero{display:flex;align-items:center;gap:10px;background:var(--lav);border-radius:26px;padding:10px 18px 10px 6px;box-shadow:var(--sh)}
 .mehero canvas{width:110px;height:110px;flex:none}
-.mehero b{display:block;font:900 26px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}.mehero span{font:500 12px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;opacity:.7}
+.mehero b{display:block;font:900 26px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}.mehero span{font:500 12px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;opacity:.7}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .stats div{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:var(--sh);border-left:8px solid var(--c)}
-.stats b{display:block;font:900 24px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}.stats span{font:500 11.5px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--soft)}
+.stats b{display:block;font:900 24px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}.stats span{font:500 11.5px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--soft)}
 .set{background:#fff;border-radius:22px;box-shadow:var(--sh);overflow:hidden}
-.set button{width:100%;border:0;background:none;display:flex;align-items:center;padding:15px 18px;font:700 14px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--ink);border-bottom:1px solid #F1EBE4}
+.set button{width:100%;border:0;background:none;display:flex;align-items:center;padding:15px 18px;font:700 14px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--ink);border-bottom:1px solid #F1EBE4}
 .set button:last-child{border:0}.set span{margin-right:auto}
 .set i{width:42px;height:24px;border-radius:12px;background:#E6DFE9;position:relative;transition:background .2s}
 .set i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
 .set button.on i{background:#7FB36E}.set button.on i::after{transform:translateX(18px)}
-.set em{font:900 20px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:#C9C1CE;font-style:normal}
-.foot{font:500 11px "Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--soft);text-align:center;margin:16px 0 4px}
+.set em{font:900 20px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:#C9C1CE;font-style:normal}
+.foot{font:500 11px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;color:var(--soft);text-align:center;margin:16px 0 4px}
 #app.v2 .nchip b{flex:none!important}
 #app.v2 .nchip>*{position:static!important;transform:none!important;margin:0!important}
 #app.v2 .sqhint{left:0!important;right:0!important;width:auto!important;border:0!important;border-radius:0!important;transform:none!important;padding:0!important;box-shadow:none!important;background:none!important;top:auto!important}
 #app.v2 .tray{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:4px 0 2px!important;margin:0!important}
 
 /* v2 · games restyle */
-#app.v2.ingame .hint,#app.v2.ingame .tip{font:500 12.5px "Zen Maru Gothic",Nunito,ui-rounded,system-ui,sans-serif!important;color:var(--soft)!important;letter-spacing:0!important;text-shadow:none!important;background:none!important}
+#app.v2.ingame .hint,#app.v2.ingame .tip{font:500 12.5px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,system-ui,sans-serif!important;color:var(--soft)!important;letter-spacing:0!important;text-shadow:none!important;background:none!important}
 #app.v2.ingame .seg{background:#fff!important;border:0!important;box-shadow:var(--sh)!important;border-radius:999px!important;padding:4px!important}
-#app.v2.ingame .seg button{font:700 13px "Zen Maru Gothic",Nunito,ui-rounded,system-ui,sans-serif!important;color:var(--soft)!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;border-radius:999px!important}
+#app.v2.ingame .seg button{font:700 13px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,system-ui,sans-serif!important;color:var(--soft)!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;border-radius:999px!important}
 #app.v2.ingame .seg button.on{background:var(--pist)!important;color:var(--pistd)!important;font-weight:900!important}
-#app.v2.ingame .chip,#app.v2.ingame .btn,#app.v2.ingame .mbtn{font:900 13px "Zen Maru Gothic",Nunito,ui-rounded,system-ui,sans-serif!important;background:#fff!important;color:var(--ink)!important;border:0!important;box-shadow:var(--sh)!important;border-radius:999px!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+#app.v2.ingame .chip,#app.v2.ingame .btn,#app.v2.ingame .mbtn{font:900 13px "Yomogi","Zen Maru Gothic",Nunito,ui-rounded,system-ui,sans-serif!important;background:#fff!important;color:var(--ink)!important;border:0!important;box-shadow:var(--sh)!important;border-radius:999px!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
 #app.v2.ingame .cw,#app.v2.ingame .table,#app.v2.ingame .sheet{border:0!important;border-radius:26px!important;box-shadow:var(--sh)!important}
 #app.v2.ingame .table{background:#EFE5DA!important}
 #app.v2.ingame .tray,#app.v2.ingame .shelf{background:#fff!important;border:0!important;box-shadow:var(--sh)!important;border-radius:20px!important}
@@ -2473,8 +2473,9 @@ html,body{background:#EFE7DC!important}
 #app.v2.ingame .meter i{background:#9C8BD3!important}
 #app.v2.ingame .tools .tb2{background:#fff!important;border:0!important;box-shadow:var(--sh)!important;color:var(--ink)!important}
 #app.v2.ingame .tools .tb2.on{background:var(--straw)!important}
-#app.v2.ingame .lab,#app.v2.ingame .hud .h{font-family:"Zen Maru Gothic",Nunito,ui-rounded,system-ui,sans-serif!important;color:var(--ink)!important;text-shadow:none!important}
-#app.v2 .toast{background:var(--ink)!important;color:#fff!important;border-radius:999px!important;font-family:"Zen Maru Gothic",sans-serif!important;border:0!important}
+#app.v2.ingame .lab,#app.v2.ingame .hud .h{font-family:"Yomogi","Zen Maru Gothic",Nunito,ui-rounded,system-ui,sans-serif!important;color:var(--ink)!important;text-shadow:none!important}
+#app.v2 .toast{background:var(--ink)!important;color:#fff!important;border-radius:999px!important;font-family:"Yomogi","Zen Maru Gothic",sans-serif!important;border:0!important}
+#app.v2,#app.v2 *:not(svg):not(path){font-family:"Yomogi","Zen Maru Gothic",ui-rounded,system-ui,sans-serif!important}
 </style>
 
 </body>
