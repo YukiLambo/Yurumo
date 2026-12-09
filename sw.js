@@ -1,6 +1,6 @@
 /* Crackle Cloud offline cache: everything the game needs is cached on first visit */
-const V='yurumo-v32';
-const CORE=['./','./index.html','./manifest.json','./icon.png'];
+const V='yurumo-v33';
+const CORE=['./','./index.html','./manifest.json','./icon.png','./icon-180.png','./favicon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data&&e.data.precache){caches.open(V).then(c=>Promise.all(e.data.precache.map(u=>c.match(u).then(m=>m||fetch(u).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))))}});

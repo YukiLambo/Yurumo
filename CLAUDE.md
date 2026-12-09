@@ -14,7 +14,7 @@ It is a **single static web app** — no build step, no framework, no server.
 ```
 index.html        the whole game: HTML + CSS + JS in one file (~330 KB)
 sw.js             service worker, cache-first. BUMP the version string (yurumo-vNN) on every deploy
-manifest.json     PWA manifest; icon.png = "yurumo / ゆるも" wordmark on #F7F4EE
+manifest.json     PWA manifest. Icons: icon.png (512), icon-180.png (iPhone home screen), favicon.png — fluffy winking brown-and-white kitten, made in Figma (file "Yurumo app icon")
 assets/
   sq/<id>.webp    tray / collection sprites for each squishy
   sq3/<id>.webp   24-frame turntable sprites (Play / Listen / Me cards)
@@ -72,7 +72,7 @@ Persistent state uses `localStorage` keys prefixed `tidytouch_` (helpers `save(k
 
 ## Deploy checklist
 1. Edit `index.html` (and assets).
-2. Bump `const V='yurumo-vNN'` in `sw.js` (currently v32), or phones keep the old cached version.
+2. Bump `const V='yurumo-vNN'` in `sw.js` (currently v33), or phones keep the old cached version.
 3. Run the tests (below).
 4. Commit, then `git push origin main && git push origin main:gh-pages`.
 
