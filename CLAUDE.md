@@ -33,7 +33,7 @@ Persistent state uses `localStorage` keys prefixed `tidytouch_` (helpers `save(k
 
 - Bottom nav: **Toys · Play · Listen · Me**. Toys has 4 tabs: **Crackle** (wax squishies) · **Squish** (soft) · **Slime** · **Tangle** (3D knot).
 - Collection screen = the tiled **glass wall** (plum, olive, clear lilac, marble swirl, bubbly glass), squishies "frozen" in a grid.
-- Look: macaron soft UI on cream, unisex (not Y2K). Font: **Yomogi** (Google Fonts, handwritten) everywhere in the app, Zen Maru Gothic as fallback. Logo is a plain dark lowercase "yurumo" wordmark with small grey "ゆるも" under it (MUJI-like).
+- Look: macaron soft UI on cream, unisex (not Y2K). Font: **Yomogi** (Google Fonts, handwritten) everywhere in the app, Zen Maru Gothic as fallback — except the top-left "yurumo / ゆるも" logo (`.ylogo`), which keeps its original Helvetica Neue / Noto Sans JP lettering. Logo is a plain dark lowercase "yurumo" wordmark with small grey "ゆるも" under it (MUJI-like).
 - Removed on request: custard bun (yolkbun) and strawberry daifuku — do not bring back.
 
 ### 3D toys (`View3`, WebGL1)
@@ -53,6 +53,9 @@ Persistent state uses `localStorage` keys prefixed `tidytouch_` (helpers `save(k
 - Fingerprints on bare clay: clean, realistic, drawn in the clay's own colour (not grey/dirty).
 - ↻ resets wax, cracks and shape.
 
+### Wax textures
+- Every wax squishy's texture has its Higgsfield source picture baked onto the front (tools/3d: fit.py finds the matching view, dobake.py paints it, back side colour-matched). Each opens on that picture side via `START` quaternions in play3. Source picture ids are in the Higgsfield history (gpt_image_2_6, 4–6 Dec).
+
 ### Soft squishies (Squish)
 - Yuki preferred the earlier soft look: fine surface grain, soft rim light, deeper dent with a slight puffy rim (pushed in one shared direction so patterns never fold/shard). Shader flag `sft`.
 - Slow memory-foam rebound. Keep the original texture/pattern and colour when pressed (no folding, no colour wash), especially breads.
@@ -71,9 +74,12 @@ Persistent state uses `localStorage` keys prefixed `tidytouch_` (helpers `save(k
 - `slime.mp3`: hands-on-slime foley sprite (segments listed in `SEG` inside `playSlime`: poke / pop / gpop), generated with Higgsfield Seed Audio from Yuki's reference reel.
 - iPhone haptics use the iOS 18 `<input switch>` tick trick and only fire inside gesture events; Android uses `navigator.vibrate`.
 
+## Review rule
+Yuki wants to **see test results before anything goes live**: build a separate test page (e.g. the private "Yurumo TEST" artifact) or screenshots, get approval, then deploy.
+
 ## Deploy checklist
 1. Edit `index.html` (and assets).
-2. Bump `const V='yurumo-vNN'` in `sw.js` (currently v35), or phones keep the old cached version.
+2. Bump `const V='yurumo-vNN'` in `sw.js` (currently v36), or phones keep the old cached version.
 3. Run the tests (below).
 4. Commit, then `git push origin main && git push origin main:gh-pages`.
 

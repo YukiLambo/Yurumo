@@ -1774,7 +1774,7 @@ function drawFinger(x,px,py,R,W,H,a){
     const label=()=>{const cnt=load('sq_'+q.id,0);nm.textContent=q.zh;sub.textContent=wax?`${cnt} × · wax ${Math.round((1-expo())*100)}% left`:`${cnt} ×`};label();
     const shadow=()=>{const {w:W,h:H}=bg.fit();bg.ctx.clearRect(0,0,W,H)};
     const onR=()=>{V.resize();shadow();({w:FW,h:FH}=fx.fit())};
-    const START={wavo:{q:[.0063,.7332,.4695,.4919]}};M3.load(q.id).then(m=>{if(!run)return;const S0=START[q.id];if(S0){if(S0.q)V.st.q=QM.norm(S0.q.slice());else{const[rx,ry,rz]=S0;V.st.q=QM.norm(QM.mul(QM.ax(0,0,1,rz),QM.mul(QM.ax(0,1,0,ry),QM.ax(1,0,0,rx))))}}V.set(m,wax?{gloss:70,spec:.5,wxm:1}:{gloss:16,spec:.12,wxm:.25});V.st.waxCol=[q.g1||'#ffffff',q.g2||'#dddddd'];CR.forEach(c=>paintCrack(V,c[0],c[1],c[2],c[3]||inner));PE.forEach(c=>paintChip(V,c[0],c[1],inner,c[2]));measure();label();onR();ready=true;ld.remove()}).catch(()=>{if(run){cleanPlay();cleanPlay=null;play2(i)}});
+    const START={wavo:{q:[.0063,.7332,.4695,.4919]},wchoc:{q:[0.153, 0.6903, -0.5964, 0.3799]},waurora:{q:[0.0695, 0.953, 0.2242, 0.1915]},wpeach:{q:[0.1386, 0.9402, 0.1033, 0.2937]},wlime:{q:[-0.5761, 0.6473, -0.2464, 0.4341]},wmango:{q:[0.2426, 0.7389, 0.4882, 0.3962]},wgapple:{q:[-0.0315, 0.8253, -0.4138, 0.383]},wgrape:{q:[0.5295, 0.6588, 0.5253, -0.0985]},wberry:{q:[0.3007, 0.2201, -0.6054, 0.7033]},wblue:{q:[-0.685, 0.2187, -0.2065, 0.6635]},wlemon:{q:[0.1774, 0.5212, 0.6254, 0.553]},wmarble:{q:[0.1126, 0.8707, 0.12, -0.4634]},wpearl:{q:[0.3695, -0.6029, -0.3695, 0.6029]}};M3.load(q.id).then(m=>{if(!run)return;const S0=START[q.id];if(S0){if(S0.q)V.st.q=QM.norm(S0.q.slice());else{const[rx,ry,rz]=S0;V.st.q=QM.norm(QM.mul(QM.ax(0,0,1,rz),QM.mul(QM.ax(0,1,0,ry),QM.ax(1,0,0,rx))))}}V.set(m,wax?{gloss:70,spec:.5,wxm:1}:{gloss:16,spec:.12,wxm:.25});V.st.waxCol=[q.g1||'#ffffff',q.g2||'#dddddd'];CR.forEach(c=>paintCrack(V,c[0],c[1],c[2],c[3]||inner));PE.forEach(c=>paintChip(V,c[0],c[1],inner,c[2]));measure();label();onR();ready=true;ld.remove()}).catch(()=>{if(run){cleanPlay();cleanPlay=null;play2(i)}});
     addEventListener('resize',onR);requestAnimationFrame(onR);
     /* minis */
     const minis=[...w.querySelectorAll('.mini')];minis.forEach((mm,j)=>{mm.onclick=()=>go2(j);const im=mm.querySelector('img');im.onload=()=>mm.classList.add('ph');im.onerror=()=>{im.remove();if(mm.classList.contains('x'))return;const c2=mm.querySelector('canvas'),z=c2.clientWidth||54,dp=Math.min(2,devicePixelRatio||1);c2.width=z*dp;c2.height=z*dp;const x=c2.getContext('2d');x.setTransform(dp,0,0,dp,0,0);const E=topExtent(P[j]),r=Math.min(z*.38/E.w,z*.38/E.h);x.translate(z/2,z/2);drawTop(x,r,P[j],[],0)}});
@@ -1851,8 +1851,8 @@ function drawFinger(x,px,py,R,W,H,a){
       const target=press?(wax?(press.soft?.35+.45*Math.min(1,(t-press.t)/900):.18+.55*charge):(.3+.75*sf)):0;
       if(wax){amt+=(target-amt)*Math.min(1,dt*(press?3.2:0));amtV=0}
       else if(sf<.35){amtV+=((target-amt)*(press?40:90))*dt;amtV*=press?.8:.88;amt+=amtV*dt;if(amt<-.4)amt=-.4}
-      else{const rate=press?4.2:(.55+(1-sf)*1.2);amt+=(target-amt)*Math.min(1,dt*rate);amtV=0}
-      V.st.dr=wax?.34:.3+.18*sf;V.st.dents[0][3]=wax?amt:amt*(.45+.55*sf);
+      else{const SV=window.__SQV||'a';if(!wax&&SV==='c'){const tg=press?1:0;amtV+=((tg-amt)*(press?40:90))*dt;amtV*=press?.8:.88;amt+=amtV*dt;if(amt<-.4)amt=-.4}else{const rate=(!wax&&SV==='b')?(press?5.5:.75):(press?4.2:(.55+(1-sf)*1.2));amt+=(target-amt)*Math.min(1,dt*rate);amtV=0}}
+      V.st.dr=wax?.34:((window.__SQV==='b')?.3+.14*sf:(window.__SQV==='c')?.3:.3+.18*sf);V.st.dents[0][3]=wax?amt:(window.__SQV==='c'?amt:amt*(.45+.55*sf));
       if(!wax)for(let d=1;d<4;d++){V.st.dents[d][3]*=Math.pow(.45,dt)}
       if(press&&wax&&press.soft&&amt<target*.95&&t-(press.ls||0)>1150){press.ls=t;squelch(.25+.3*(target-amt))}
       if(press&&wax&&!press.soft&&amt<target*.92&&t-(press.lc||0)>rnd(30,70)){press.lc=t;microCrackle(.12+.25*(target-amt),q,Math.min(1,CR.length/18))}
@@ -2476,6 +2476,7 @@ html,body{background:#EFE7DC!important}
 #app.v2.ingame .lab,#app.v2.ingame .hud .h{font-family:"Yomogi","Zen Maru Gothic",Nunito,ui-rounded,system-ui,sans-serif!important;color:var(--ink)!important;text-shadow:none!important}
 #app.v2 .toast{background:var(--ink)!important;color:#fff!important;border-radius:999px!important;font-family:"Yomogi","Zen Maru Gothic",sans-serif!important;border:0!important}
 #app.v2,#app.v2 *:not(svg):not(path){font-family:"Yomogi","Zen Maru Gothic",ui-rounded,system-ui,sans-serif!important}
+#app.v2 .ylogo b{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif!important}#app.v2 .ylogo small{font-family:"Noto Sans JP","Hiragino Sans",sans-serif!important}
 </style>
 
 </body>
