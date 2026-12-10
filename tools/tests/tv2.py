@@ -17,8 +17,10 @@ async def main():
         await pg.click('[data-t4=tangle]');await pg.wait_for_timeout(1200);await pg.screenshot(path='/tmp/v2_tangle.png')
         await pg.click('#yWall');await pg.wait_for_timeout(2500);await pg.screenshot(path='/tmp/v2_wall.png')
         await pg.click('[data-n=play]');await pg.wait_for_timeout(1200);await pg.screenshot(path='/tmp/v2_play.png')
-        await pg.click('.gcard >> nth=0');await pg.wait_for_timeout(1200);await pg.screenshot(path='/tmp/v2_game.png')
-        await pg.click('#back');await pg.wait_for_timeout(500)
+        # Play tab is now DIY (slime maker); the old mini-game cards are gone
+        if await pg.locator('.gcard').count():
+            await pg.click('.gcard >> nth=0');await pg.wait_for_timeout(1200);await pg.screenshot(path='/tmp/v2_game.png')
+            await pg.click('#back');await pg.wait_for_timeout(500)
         await pg.click('[data-n=listen]');await pg.wait_for_timeout(1200);await pg.screenshot(path='/tmp/v2_listen.png')
         await pg.click('[data-n=me]');await pg.wait_for_timeout(1000);await pg.screenshot(path='/tmp/v2_me.png')
         print('ERR',[e for e in errs if 'ERR_FILE' not in e][:10])
